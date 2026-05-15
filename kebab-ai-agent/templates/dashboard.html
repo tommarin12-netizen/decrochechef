@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Décroche Chef — Appels en direct</title>
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/theme.css">
+  <script src="/static/splash.js" defer></script>
+  <style>
+    :root {
+      --majorelle: #6050DC;
+      --majorelle-dark: #4A3DB8;
+      --majorelle-light: #8B7FE8;
+      --majorelle-glow: rgba(96, 80, 220, 0.4);
+      --red: #E63946;
+      --red-soft: #FF6B6B;
+      --bg: #0A0E1A;
+      --surface: #151A2E;
+      --surface-2: #1E2440;
+      --surface-3: #262D4D;
+      --border: #2A3050;
+      --text: #FFFFFF;
+      --text-muted: #A0A8C0;
+      --text-dim: #6B7290;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 24px 24px 120px 24px;
+    }
+
+    /* ========== HEADER ========== */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px var(--majorelle-glow), 0 0 0 3px rgba(255,255,255,0.06);
+      background: #fff;
+      transition: transform 0.3s;
+    }
+    .brand-logo:hover { transform: rotate(-5deg) scale(1.05); }
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-text h1 {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .brand-text h1 .accent { color: var(--red); }
+    .brand-text .tagline {
+      font-family: 'Caveat', cursive;
+      font-size: 17px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+    .clock {
+      text-align: right;
+      line-height: 1.1;
+    }
+    .clock .time {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .clock .date {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: capitalize;
+      margin-top: 2px;
+    }
+
+    /* ========== NAV ========== */
+    .nav {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+    .nav a {
+      padding: 10px 18px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 9px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .nav a:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+    .nav a.active {
+      background: var(--majorelle);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 14px var(--majorelle-glow);
+    }
+
+    /* ========== PAGE TITLE ========== */
+    .page-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 20px;
+    }
+    .page-title h2 {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.6px;
+    }
+    .page-title h2::before {
+      content: '=';
+      color: var(--red);
+      margin-right: 10px;
+      font-weight: 700;
+    }
+    .page-title h2::after {
+      content: '=';
+      color: var(--red);
+      margin-left: 10px;
+      font-weight: 700;
+    }
+    .page-title .subtitle {
+      font-family: 'Caveat', cursive;
+      font-size: 18px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* ========== GRID OF CALL CARDS ========== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.2s;
+      animation: fadeIn 0.35s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card.active {
+      border-color: var(--majorelle);
+      box-shadow: 0 0 0 1px var(--majorelle-glow), 0 10px 30px rgba(96, 80, 220, 0.2);
+    }
+    .card.done {
+      border-color: var(--success);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.3);
+    }
+    .card.preparee {
+      border-color: var(--info);
+      opacity: 0.85;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .phone {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--majorelle-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    .badge.live { background: var(--majorelle); color: #fff; }
+    .badge.done { background: var(--success); color: #fff; }
+    .badge.preparee { background: var(--info); color: #fff; }
+
+    .client-info {
+      background: var(--surface-2);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .client-info .label {
+      color: var(--text-dim);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+    }
+    .client-info .name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .client-info .addr {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .client-info .returning {
+      color: var(--majorelle-light);
+      font-size: 11px;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+    .client-info .new {
+      color: var(--text-dim);
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    .transcript {
+      background: var(--surface-2);
+      border-left: 3px solid var(--majorelle);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--text-muted);
+      max-height: 80px;
+      overflow-y: auto;
+    }
+    .transcript .who {
+      color: var(--text-dim);
+      font-style: normal;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+    .agent-msg {
+      background: rgba(96, 80, 220, 0.12);
+      border-left: 3px solid var(--majorelle-light);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #d4cef5;
+    }
+    .agent-msg .who {
+      color: var(--majorelle-light);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .items {
+      list-style: none;
+      margin-bottom: 10px;
+    }
+    .items li {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 14px;
+      gap: 12px;
+    }
+    .items li:last-child { border-bottom: none; }
+    .item-name { flex: 1; min-width: 0; }
+    .item-qty {
+      color: var(--majorelle-light);
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .item-opts {
+      display: block;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .item-price {
+      font-weight: 600;
+      color: var(--success);
+      white-space: nowrap;
+    }
+    .items .empty-items {
+      color: var(--text-dim);
+      font-style: italic;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      margin-top: 8px;
+      border-top: 2px solid var(--border);
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .total .amount {
+      color: var(--success);
+      font-size: 22px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .chip {
+      background: var(--surface-2);
+      padding: 5px 11px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--surface-3); color: var(--text); }
+    .btn-primary {
+      background: var(--info);
+      color: #fff;
+      border-color: var(--info);
+    }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-archive {
+      flex: 0 0 auto;
+      background: transparent;
+      color: var(--text-dim);
+    }
+    .btn-archive:hover { background: rgba(239, 68, 68, 0.1); color: var(--danger); border-color: var(--danger); }
+
+    /* ========== EMPTY STATE ========== */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 100px 20px;
+      color: var(--text-dim);
+    }
+    .empty-state .icon {
+      font-size: 56px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    .empty-state h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .empty-state p { font-size: 13px; }
+
+    /* ========== TOAST NOTIFICATION ========== */
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: #fff;
+      padding: 18px 22px;
+      border-radius: 14px;
+      box-shadow: 0 16px 50px rgba(16, 185, 129, 0.4);
+      min-width: 320px;
+      max-width: 420px;
+      animation: slideInRight 0.4s ease;
+    }
+    .toast .toast-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .toast .toast-body {
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0.95;
+    }
+    .toast-close {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      opacity: 0.7;
+      line-height: 1;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .flash { animation: flashBg 0.8s ease 2; }
+    @keyframes flashBg {
+      0%, 100% { background: var(--bg); }
+      50% { background: rgba(96, 80, 220, 0.15); }
+    }
+
+    /* ========== DEMO BAR ========== */
+    .demo-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+    .demo-bar-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .demo-bar input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .demo-bar input:focus {
+      outline: none;
+      border-color: var(--majorelle);
+    }
+    .demo-bar button {
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .demo-bar .btn-demo {
+      background: var(--majorelle);
+      color: #fff;
+    }
+    .demo-bar .btn-demo:hover { background: var(--majorelle-dark); }
+    .demo-bar .btn-send {
+      background: var(--success);
+      color: #fff;
+    }
+    .demo-bar .btn-send:hover { background: #059669; }
+
+    @media (max-width: 700px) {
+      .topbar { flex-direction: column; gap: 14px; align-items: flex-start; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo"><img src="/static/logo.png" alt="Décroche Chef" onerror="this.style.display='none';this.parentNode.innerHTML='📞';" /></div>
+        <div class="brand-text">
+          <h1>Décroche <span class="accent">Chef</span></h1>
+          <div class="tagline">L'IA qui répond au téléphone à votre place</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-badge"><span class="pulse-dot"></span>Système connecté</div>
+        <div class="clock">
+          <div class="time" id="clock"></div>
+          <div class="date" id="date"></div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <a href="/" class="active">📞 Appels en direct</a>
+      <a href="/recap">📊 Récap du jour</a>
+      <a href="/archives">🗂️ Archives</a>
+      <a href="/menu-admin">🍴 Gestion menu</a>
+      <a href="/settings">⚙️ Paramètres</a>
+    </nav>
+
+    <div class="page-title">
+      <div>
+        <h2>Commandes en direct</h2>
+        <div class="subtitle">Les appels et commandes confirmées s'affichent ici en temps réel</div>
+      </div>
+    </div>
+
+    <div id="grid" class="grid">
+      <div class="empty-state">
+        <div class="icon">📞</div>
+        <h3>Aucun appel ou commande en cours</h3>
+        <p>Les commandes apparaîtront ici dès qu'un client appelle.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-bar">
+    <div class="demo-bar-inner">
+      <button class="btn-demo" onclick="startDemo()">🎬 Nouvel appel démo</button>
+      <input id="demoInput" placeholder='Tapez ce que dirait le client (ex: "Je voudrais un kebab classique sauce blanche")' onkeypress="if(event.key==='Enter')sendDemo()" />
+      <button class="btn-send" onclick="sendDemo()">Envoyer ▸</button>
+    </div>
+  </div>
+
+  <script>
+    const sessions = {};
+    const confirmedOrders = {};
+    let currentDemoSid = null;
+
+    function renderClock() {
+      const d = new Date();
+      document.getElementById('clock').textContent = d.toLocaleTimeString('fr-FR');
+      document.getElementById('date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+    setInterval(renderClock, 1000); renderClock();
+
+    function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    function renderAll() {
+      const grid = document.getElementById('grid');
+      const liveCalls = Object.keys(sessions).filter(sid => !sessions[sid].etat?.termine);
+      const orderIds = Object.keys(confirmedOrders).filter(id => confirmedOrders[id].statut !== 'archivee');
+      if (liveCalls.length === 0 && orderIds.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><div class="icon">📞</div><h3>Aucun appel ou commande en cours</h3><p>Les commandes apparaîtront ici dès qu'un client appelle.</p></div>`;
+        return;
+      }
+      const cards = [];
+      liveCalls.forEach(sid => cards.push(renderLiveCard(sid, sessions[sid])));
+      orderIds.sort((a,b) => (confirmedOrders[a].statut === 'preparee' ? 1 : 0) - (confirmedOrders[b].statut === 'preparee' ? 1 : 0))
+        .forEach(oid => cards.push(renderOrderCard(confirmedOrders[oid])));
+      grid.innerHTML = cards.join('');
+    }
+
+    function renderLiveCard(sid, s) {
+      const etat = s.etat || {};
+      const cmd = etat.commande_en_cours || { items: [], total: 0 };
+      const infos = etat.infos_client || {};
+      const client = s.client || {};
+      const items = cmd.items || [];
+      const itemsHtml = items.length === 0
+        ? '<li class="empty-items">En attente de commande…</li>'
+        : items.map(it => `
+            <li>
+              <div class="item-name">
+                <span class="item-qty">${it.quantite || 1}×</span>${escapeHtml(it.nom)}
+                ${it.options && Object.keys(it.options).length ? `<span class="item-opts">${Object.entries(it.options).map(([k,v]) => `${escapeHtml(k)}: ${escapeHtml(v)}`).join(' • ')}</span>` : ''}
+              </div>
+              <div class="item-price">${(it.prix_total || it.prix_unitaire || 0).toFixed(2)} €</div>
+            </li>`).join('');
+
+      const isReturning = (client.nb_commandes || 0) > 0;
+      const clientName = infos.nom || client.nom || 'Client inconnu';
+      const clientAddr = infos.adresse || cmd.adresse_livraison || client.adresse || '';
+
+      const meta = [];
+      if (cmd.mode_service) meta.push(`📦 ${cmd.mode_service.replace('_',' ')}`);
+      if (cmd.heure_retrait) meta.push(`🕒 ${cmd.heure_retrait}`);
+      if (cmd.adresse_livraison) meta.push(`📍 livraison`);
+
+      return `
+        <div class="card active">
+          <div class="card-header">
+            <div class="phone">📞 ${escapeHtml(s.from || '—')}</div>
+            <span class="badge live">${escapeHtml(etat.etat || 'En cours')}</span>
+          </div>
+          <div class="client-info">
+            <div class="label">Client</div>
+            <div class="name">${escapeHtml(clientName)}</div>
+            ${clientAddr ? `<div class="addr">📍 ${escapeHtml(clientAddr)}</div>` : ''}
+            ${isReturning ? `<div class="returning">⭐ Client fidèle — ${client.nb_commandes} commande(s) précédente(s)</div>` : '<div class="new">Nouveau client</div>'}
+          </div>
+          ${s.transcription ? `<div class="transcript"><div class="who">Client</div>"${escapeHtml(s.transcription)}"</div>` : ''}
+          ${s.last_message ? `<div class="agent-msg"><div class="who">Agent IA</div>${escapeHtml(s.last_message)}</div>` : ''}
+          <div class="section-label">Commande en cours</div>
+          <ul class="items">${itemsHtml}</ul>
+          <div class="total"><span>Total</span><span class="amount">${(cmd.total || 0).toFixed(2)} €</span></div>
+          ${meta.length ? `<div class="meta">${meta.map(m => `<span class="chip">${m}</span>`).join('')}</div>` : ''}
+        </div>`;
+    }
+
+    function renderOrderCard(order) {
+      const items = order.items || [];
+      const itemsHtml = items.map(it => `
+        <li>
+          <div class="item-name">
+            <span class="item-qty">${it.quantite || 1}×</span>${escapeHtml(it.nom)}
+            ${it.options && Object.keys(it.options).length ? `<span class="item-opts">${Object.entries(it.options).map(([k,v]) => `${escapeHtml(k)}: ${escapeHtml(v)}`).join(' • ')}</span>` : ''}
+          </div>
+          <div class="item-price">${(it.prix_total || it.prix_unitaire || 0).toFixed(2)} €</div>
+        </li>`).join('');
+      const meta = [];
+      if (order.mode_service) meta.push(`📦 ${order.mode_service.replace('_',' ')}`);
+      if (order.heure_retrait) meta.push(`🕒 ${order.heure_retrait}`);
+      if (order.adresse) meta.push(`📍 ${escapeHtml(order.adresse)}`);
+      const isPrep = order.statut === 'preparee';
+      const cardClass = isPrep ? 'preparee' : 'done';
+      const badgeText = isPrep ? '✅ Préparée' : '✓ Confirmée';
+      const badgeClass = isPrep ? 'preparee' : 'done';
+      return `
+        <div class="card ${cardClass}">
+          <div class="card-header">
+            <div class="phone">📞 ${escapeHtml(order.from || '—')}</div>
+            <span class="badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="client-info">
+            <div class="label">Client</div>
+            <div class="name">${escapeHtml(order.client_nom || 'Client')}</div>
+            ${order.adresse ? `<div class="addr">📍 ${escapeHtml(order.adresse)}</div>` : ''}
+          </div>
+          <div class="section-label">Commande #${order.order_id}</div>
+          <ul class="items">${itemsHtml}</ul>
+          <div class="total"><span>Total</span><span class="amount">${(order.total || 0).toFixed(2)} €</span></div>
+          ${meta.length ? `<div class="meta">${meta.map(m => `<span class="chip">${m}</span>`).join('')}</div>` : ''}
+          <div class="actions">
+            ${!isPrep ? `<button class="btn btn-primary" onclick="markPrepared(${order.order_id})">✅ Préparée</button>` : `<button class="btn" onclick="markPrepared(${order.order_id}, 'confirmee')">↩ Annuler</button>`}
+            <button class="btn" onclick='printOrder(${JSON.stringify(order).replace(/'/g, "&apos;")})' title="Imprimer ticket cuisine">🖨️</button>
+            <button class="btn btn-archive" onclick="archiveOrder(${order.order_id})" title="Retire de la vue (historique conservé)">🗑️</button>
+          </div>
+        </div>`;
+    }
+
+    async function markPrepared(orderId, statut = 'preparee') {
+      const r = await fetch(`/api/orders/${orderId}/status`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ statut })
+      });
+      const data = await r.json();
+      if (data.ok && confirmedOrders[orderId]) {
+        confirmedOrders[orderId].statut = statut;
+        renderAll();
+      }
+    }
+    function printOrder(order) {
+      const items = order.items || [];
+      const itemsHtml = items.map(it => {
+        const opts = it.options && Object.keys(it.options).length
+          ? `<div style="font-size:11pt;margin-left:20px;color:#444;">${Object.entries(it.options).map(([k,v]) => `• ${k}: ${v}`).join('<br>')}</div>` : '';
+        return `<div style="padding:6px 0;border-bottom:1px dashed #999;"><strong>${it.quantite || 1}× ${it.nom}</strong>${opts}</div>`;
+      }).join('');
+      const now = new Date().toLocaleString('fr-FR');
+      const w = window.open('', '_blank', 'width=400,height=600');
+      w.document.write(`
+        <html><head><title>Ticket #${order.order_id}</title>
+        <style>
+          @page { size: 80mm auto; margin: 5mm; }
+          body { font-family: monospace, sans-serif; padding: 10px; max-width: 280px; margin: 0 auto; color: #000; }
+          h1 { text-align: center; font-size: 18pt; margin: 0 0 4px; }
+          .sub { text-align: center; font-size: 10pt; color: #555; margin-bottom: 12px; }
+          .info { font-size: 11pt; margin: 8px 0; padding: 8px 0; border-top: 2px solid #000; border-bottom: 2px solid #000; }
+          .info strong { display: inline-block; min-width: 75px; }
+          .total { text-align: right; font-size: 16pt; font-weight: bold; margin-top: 12px; padding-top: 8px; border-top: 3px solid #000; }
+          .footer { text-align: center; font-size: 10pt; color: #555; margin-top: 16px; }
+        </style></head><body>
+        <h1>DÉCROCHE CHEF</h1>
+        <div class="sub">Ticket cuisine — ${now}</div>
+        <div class="info">
+          <div><strong>Commande</strong> #${order.order_id}</div>
+          <div><strong>Client</strong> ${order.client_nom || '—'}</div>
+          <div><strong>Tél</strong> ${order.from || '—'}</div>
+          <div><strong>Mode</strong> ${(order.mode_service || 'emporter').replace('_',' ')}</div>
+          ${order.heure_retrait ? `<div><strong>Retrait</strong> ${order.heure_retrait}</div>` : ''}
+          ${order.adresse ? `<div><strong>Adresse</strong> ${order.adresse}</div>` : ''}
+        </div>
+        ${itemsHtml}
+        <div class="total">TOTAL : ${(order.total || 0).toFixed(2)} €</div>
+        <div class="footer">Merci & bonne préparation !</div>
+        <script>window.onload = () => { window.print(); }<\/script>
+        </body></html>`);
+      w.document.close();
+    }
+
+    async function archiveOrder(orderId) {
+      if (!confirm("Retirer cette commande de l'écran ?\n(L'historique reste consultable dans la page Archives)")) return;
+      const r = await fetch(`/api/orders/${orderId}/status`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ statut: 'archivee' })
+      });
+      const data = await r.json();
+      if (data.ok) { delete confirmedOrders[orderId]; renderAll(); }
+    }
+
+    async function loadConfirmedOrders() {
+      try {
+        const r = await fetch('/api/orders/recent?limit=20');
+        const orders = await r.json();
+        orders.forEach(o => {
+          if (o.statut !== 'archivee') {
+            confirmedOrders[o.id] = {
+              order_id: o.id, from: o.telephone, client_nom: o.nom || 'Client',
+              items: o.items, total: o.total, mode_service: o.mode_service,
+              heure_retrait: o.heure_retrait, adresse: o.adresse, statut: o.statut,
+            };
+          }
+        });
+        renderAll();
+      } catch (e) { console.warn(e); }
+    }
+
+    // Préférences notifications
+    const prefs = JSON.parse(localStorage.getItem('dc_notif_prefs') || '{"sound":true,"notif":true,"flash":true}');
+    if (prefs.notif && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+
+    function playDing() {
+      if (!prefs.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [880, 1320].forEach((freq, i) => {
+          const osc = ctx.createOscillator(); const gain = ctx.createGain();
+          osc.frequency.value = freq; osc.type = 'sine';
+          osc.connect(gain); gain.connect(ctx.destination);
+          gain.gain.setValueAtTime(0, ctx.currentTime + i*0.15);
+          gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + i*0.15 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.15 + 0.4);
+          osc.start(ctx.currentTime + i*0.15); osc.stop(ctx.currentTime + i*0.15 + 0.4);
+        });
+      } catch (e) {}
+    }
+    function showToast(order) {
+      const itemsText = (order.items || []).map(i => `${i.quantite||1}× ${i.nom}`).join(', ');
+      const div = document.createElement('div');
+      div.className = 'toast';
+      div.innerHTML = `
+        <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+        <div class="toast-title">🎉 Nouvelle commande !</div>
+        <div class="toast-body">
+          <strong>${escapeHtml(order.client_nom || 'Client')}</strong> — ${escapeHtml(order.from || '')}<br>
+          ${escapeHtml(itemsText)}<br>
+          <strong style="font-size:16px;">Total : ${(order.total||0).toFixed(2)} €</strong>
+        </div>`;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 10000);
+    }
+    function showBrowserNotif(order) {
+      if (!prefs.notif || Notification.permission !== 'granted') return;
+      new Notification('Décroche Chef — Nouvelle commande', {
+        body: `${order.client_nom || 'Client'} — ${(order.total||0).toFixed(2)} €`,
+        tag: 'new-order'
+      });
+    }
+    function flashScreen() {
+      if (!prefs.flash) return;
+      document.body.classList.remove('flash'); void document.body.offsetWidth;
+      document.body.classList.add('flash');
+    }
+
+    const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === 'snapshot') for (const s of msg.sessions) sessions[s.call_sid] = s;
+      else if (msg.type === 'update') sessions[msg.call_sid] = { from: msg.from, client: msg.client, etat: msg.etat, last_message: msg.last_message, transcription: msg.transcription };
+      else if (msg.type === 'end') setTimeout(() => { delete sessions[msg.call_sid]; renderAll(); }, 30000);
+      else if (msg.type === 'new_order') {
+        confirmedOrders[msg.order_id] = { ...msg, statut: 'confirmee' };
+        playDing(); showToast(msg); showBrowserNotif(msg); flashScreen();
+      } else if (msg.type === 'order_status_changed') {
+        if (confirmedOrders[msg.order_id]) {
+          if (msg.statut === 'archivee') delete confirmedOrders[msg.order_id];
+          else confirmedOrders[msg.order_id].statut = msg.statut;
+        }
+      }
+      renderAll();
+    };
+
+    async function startDemo() {
+      const r = await fetch('/demo/start', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ from: '+33' + (600000000 + Math.floor(Math.random()*99999999)) })
+      });
+      const data = await r.json();
+      currentDemoSid = data.call_sid;
+      document.getElementById('demoInput').focus();
+    }
+    async function sendDemo() {
+      const input = document.getElementById('demoInput');
+      const text = input.value.trim();
+      if (!text || !currentDemoSid) return;
+      input.value = '';
+      await fetch('/demo/say', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ call_sid: currentDemoSid, text })
+      });
+    }
+
+    loadConfirmedOrders();
+  </script>
+</body>
+</html>

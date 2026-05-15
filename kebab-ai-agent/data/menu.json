@@ -1,0 +1,151 @@
+{
+  "restaurant": {
+    "nom": "Kebab du Coin",
+    "devise": "EUR",
+    "tva": 10.0
+  },
+  "categories": [
+    {
+      "id": "kebabs",
+      "nom": "Kebabs",
+      "items": [
+        {
+          "id": "kebab_classique",
+          "nom": "Kebab Classique",
+          "description": "Viande de veau, salade, tomate, oignon, sauce au choix",
+          "prix": 7.50,
+          "options": ["sauce", "supplement_viande", "fromage"]
+        },
+        {
+          "id": "kebab_galette",
+          "nom": "Kebab Galette",
+          "description": "En galette libanaise, viande de veau, crudités, sauce",
+          "prix": 8.00,
+          "options": ["sauce", "supplement_viande", "fromage"]
+        },
+        {
+          "id": "assiette_kebab",
+          "nom": "Assiette Kebab",
+          "description": "Viande, frites, salade composée, sauce",
+          "prix": 11.50,
+          "options": ["sauce", "supplement_viande"]
+        }
+      ]
+    },
+    {
+      "id": "tacos",
+      "nom": "Tacos",
+      "items": [
+        {
+          "id": "tacos_m",
+          "nom": "Tacos M (1 viande)",
+          "description": "1 viande au choix, frites, sauce fromagère, sauce au choix",
+          "prix": 7.00,
+          "options": ["viande", "sauce"]
+        },
+        {
+          "id": "tacos_l",
+          "nom": "Tacos L (2 viandes)",
+          "description": "2 viandes au choix, frites, sauce fromagère, sauce au choix",
+          "prix": 9.00,
+          "options": ["viande", "sauce"]
+        },
+        {
+          "id": "tacos_xl",
+          "nom": "Tacos XL (3 viandes)",
+          "description": "3 viandes au choix, frites, sauce fromagère, sauce au choix",
+          "prix": 11.00,
+          "options": ["viande", "sauce"]
+        }
+      ]
+    },
+    {
+      "id": "burgers",
+      "nom": "Burgers",
+      "items": [
+        {
+          "id": "cheeseburger",
+          "nom": "Cheeseburger",
+          "description": "Steak haché, cheddar, salade, tomate, oignon, sauce burger",
+          "prix": 6.50,
+          "options": ["cuisson", "sauce"]
+        },
+        {
+          "id": "double_cheese",
+          "nom": "Double Cheese",
+          "description": "2 steaks, double cheddar, bacon, salade, sauce burger",
+          "prix": 9.00,
+          "options": ["cuisson", "sauce"]
+        }
+      ]
+    },
+    {
+      "id": "accompagnements",
+      "nom": "Accompagnements",
+      "items": [
+        {"id": "frites_p", "nom": "Frites (petites)", "prix": 2.50, "options": []},
+        {"id": "frites_g", "nom": "Frites (grandes)", "prix": 3.50, "options": []},
+        {"id": "potatoes", "nom": "Potatoes", "prix": 3.50, "options": []},
+        {"id": "onion_rings", "nom": "Onion Rings (6 pcs)", "prix": 3.00, "options": []},
+        {"id": "nuggets", "nom": "Nuggets (6 pcs)", "prix": 4.50, "options": ["sauce"]}
+      ]
+    },
+    {
+      "id": "boissons",
+      "nom": "Boissons",
+      "items": [
+        {"id": "coca_33", "nom": "Coca-Cola 33cl", "prix": 2.00, "options": []},
+        {"id": "coca_zero_33", "nom": "Coca-Cola Zero 33cl", "prix": 2.00, "options": []},
+        {"id": "fanta_33", "nom": "Fanta Orange 33cl", "prix": 2.00, "options": []},
+        {"id": "sprite_33", "nom": "Sprite 33cl", "prix": 2.00, "options": []},
+        {"id": "ice_tea_33", "nom": "Ice Tea 33cl", "prix": 2.00, "options": []},
+        {"id": "eau_50", "nom": "Eau plate 50cl", "prix": 1.50, "options": []},
+        {"id": "perrier", "nom": "Perrier 33cl", "prix": 2.50, "options": []}
+      ]
+    },
+    {
+      "id": "desserts",
+      "nom": "Desserts",
+      "items": [
+        {"id": "tiramisu", "nom": "Tiramisu maison", "prix": 4.00, "options": []},
+        {"id": "brownie", "nom": "Brownie chocolat", "prix": 3.50, "options": []},
+        {"id": "ben_jerry", "nom": "Ben & Jerry's", "prix": 4.50, "options": ["parfum"]}
+      ]
+    },
+    {
+      "id": "menus",
+      "nom": "Formules / Menus",
+      "items": [
+        {
+          "id": "menu_kebab",
+          "nom": "Menu Kebab",
+          "description": "Kebab + frites + boisson 33cl",
+          "prix": 11.00,
+          "options": ["sauce", "boisson"]
+        },
+        {
+          "id": "menu_tacos",
+          "nom": "Menu Tacos M",
+          "description": "Tacos M + boisson 33cl (frites incluses)",
+          "prix": 9.50,
+          "options": ["viande", "sauce", "boisson"]
+        }
+      ]
+    }
+  ],
+  "options_valeurs": {
+    "sauce": ["blanche", "harissa", "samouraï", "algérienne", "ketchup", "mayo", "barbecue", "biggy", "andalouse", "curry", "sans sauce"],
+    "viande": ["cordon bleu", "tenders", "viande hachée", "kebab", "merguez", "nuggets"],
+    "supplement_viande": ["non", "oui (+2€)"],
+    "fromage": ["non", "oui (+1€)"],
+    "cuisson": ["bleu", "saignant", "à point", "bien cuit"],
+    "boisson": ["coca", "coca zero", "fanta", "sprite", "ice tea", "eau"],
+    "parfum": ["chocolat fudge brownie", "cookie dough", "vanille pécan caramel"]
+  },
+  "modes_service": ["sur_place", "emporter", "livraison"],
+  "horaires": {
+    "lundi_jeudi": "11h30 - 23h00",
+    "vendredi_samedi": "11h30 - 02h00",
+    "dimanche": "17h00 - 23h00"
+  }
+}

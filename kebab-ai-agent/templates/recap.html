@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Décroche Chef — Récap du jour</title>
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/theme.css">
+  <script src="/static/splash.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --majorelle: #6050DC;
+      --majorelle-dark: #4A3DB8;
+      --majorelle-light: #8B7FE8;
+      --majorelle-glow: rgba(96, 80, 220, 0.4);
+      --red: #E63946;
+      --red-soft: #FF6B6B;
+      --bg: #0A0E1A;
+      --surface: #151A2E;
+      --surface-2: #1E2440;
+      --surface-3: #262D4D;
+      --border: #2A3050;
+      --text: #FFFFFF;
+      --text-muted: #A0A8C0;
+      --text-dim: #6B7290;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 24px 24px 100px 24px;
+    }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 68px; height: 68px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      background: #fff;
+      box-shadow: 0 8px 24px var(--majorelle-glow), 0 0 0 3px rgba(255,255,255,0.06);
+      transition: transform 0.3s;
+    }
+    .brand-logo:hover { transform: rotate(-5deg) scale(1.05); }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-text h1 {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-size: 30px; font-weight: 700; letter-spacing: -0.5px; line-height: 1;
+    }
+    .brand-text h1 .accent { color: var(--red); }
+    .brand-text .tagline {
+      font-family: 'Caveat', cursive;
+      font-size: 17px; color: var(--text-muted); margin-top: 2px; font-weight: 600;
+    }
+    .clock { text-align: right; line-height: 1.1; }
+    .clock .time { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .clock .date { font-size: 11px; color: var(--text-muted); text-transform: capitalize; margin-top: 2px; }
+
+    .nav {
+      display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--border);
+      padding: 6px; border-radius: 14px; margin-bottom: 24px; overflow-x: auto;
+    }
+    .nav a {
+      padding: 10px 18px; color: var(--text-muted); text-decoration: none;
+      font-size: 14px; font-weight: 500; border-radius: 9px; transition: all 0.2s; white-space: nowrap;
+    }
+    .nav a:hover { color: var(--text); background: var(--surface-2); }
+    .nav a.active { background: var(--majorelle); color: #fff; font-weight: 600; box-shadow: 0 4px 14px var(--majorelle-glow); }
+
+    .page-title { margin-bottom: 20px; }
+    .page-title h2 {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-size: 28px; font-weight: 600; letter-spacing: -0.6px;
+    }
+    .page-title h2::before { content: '='; color: var(--red); margin-right: 10px; font-weight: 700; }
+    .page-title h2::after  { content: '='; color: var(--red); margin-left: 10px; font-weight: 700; }
+    .page-title .subtitle {
+      font-family: 'Caveat', cursive;
+      font-size: 18px; color: var(--text-muted); margin-top: 4px; font-weight: 500;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      transition: all 0.2s;
+    }
+    .kpi:hover { border-color: var(--majorelle); transform: translateY(-2px); }
+    .kpi .label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; font-weight: 600; }
+    .kpi .value { font-size: 32px; font-weight: 800; color: var(--majorelle-light); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+    .kpi .sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+    .kpi.success .value { color: var(--success); }
+    .kpi.warning .value { color: var(--warning); }
+    .kpi.info .value { color: var(--info); }
+
+    /* Panels */
+    .panels {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1000px) { .panels { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .panel h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel h3 .sub { font-size: 11px; color: var(--text-dim); font-weight: 500; margin-left: auto; }
+
+    /* Top items */
+    .top-list { list-style: none; }
+    .top-list li {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px dashed var(--border);
+    }
+    .top-list li:last-child { border-bottom: none; }
+    .rank {
+      background: var(--surface-3); color: var(--text-muted);
+      width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; margin-right: 10px;
+    }
+    .rank.gold { background: linear-gradient(135deg, #FBBF24, #F59E0B); color: #fff; }
+    .rank.silver { background: linear-gradient(135deg, #CBD5E1, #94A3B8); color: #1A1A2E; }
+    .rank.bronze { background: linear-gradient(135deg, #D97706, #92400E); color: #fff; }
+    .qty-badge { background: var(--majorelle); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+    /* Orders table */
+    .panel-full { margin-bottom: 20px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: var(--text-dim); font-weight: 600; padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; }
+    td { padding: 14px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-2); }
+    .time-cell { color: var(--text-muted); font-family: monospace; font-size: 12px; white-space: nowrap; }
+    .total-cell { color: var(--success); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .items-cell { color: var(--text); max-width: 320px; }
+    .mode-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+    .mode-emporter { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .mode-livraison { background: rgba(59,130,246,0.15); color: var(--info); }
+    .mode-sur_place { background: rgba(96, 80, 220, 0.15); color: var(--majorelle-light); }
+
+    .empty-row { padding: 60px 20px; text-align: center; color: var(--text-dim); font-size: 14px; }
+
+    /* Settings bar */
+    .settings-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 12px 24px; z-index: 100;
+    }
+    .settings-bar-inner {
+      max-width: 1600px; margin: 0 auto; display: flex; gap: 16px; align-items: center; font-size: 13px; flex-wrap: wrap;
+    }
+    .settings-bar label { display: flex; align-items: center; gap: 6px; color: var(--text-muted); cursor: pointer; }
+    .settings-bar input[type="checkbox"] { accent-color: var(--majorelle); cursor: pointer; }
+    .settings-bar .status-info { margin-left: auto; color: var(--success); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+    .settings-bar .dot {
+      width: 8px; height: 8px; background: var(--success); border-radius: 50%;
+      box-shadow: 0 0 8px var(--success);
+    }
+    .btn-test {
+      background: var(--majorelle); color: #fff; border: none;
+      padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .btn-test:hover { background: var(--majorelle-dark); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo"><img src="/static/logo.png" alt="Décroche Chef" onerror="this.style.display='none';this.parentNode.innerHTML='📊';" /></div>
+        <div class="brand-text">
+          <h1>Décroche <span class="accent">Chef</span></h1>
+          <div class="tagline" id="dateLabel">Récap du jour</div>
+        </div>
+      </div>
+      <div class="clock">
+        <div class="time" id="clock"></div>
+        <div class="date">Actualisation auto</div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <a href="/">📞 Appels en direct</a>
+      <a href="/recap" class="active">📊 Récap du jour</a>
+      <a href="/archives">🗂️ Archives</a>
+      <a href="/menu-admin">🍴 Gestion menu</a>
+      <a href="/settings">⚙️ Paramètres</a>
+    </nav>
+
+    <div class="page-title">
+      <h2>Performance du jour</h2>
+      <div class="subtitle">Statistiques en temps réel, mises à jour à chaque commande confirmée</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi success">
+        <div class="label">Chiffre d'affaires</div>
+        <div class="value" id="kpi-ca">0,00 €</div>
+        <div class="sub">depuis 00h00</div>
+      </div>
+      <div class="kpi warning">
+        <div class="label">Commandes</div>
+        <div class="value" id="kpi-nb">0</div>
+        <div class="sub">aujourd'hui</div>
+      </div>
+      <div class="kpi info">
+        <div class="label">Ticket moyen</div>
+        <div class="value" id="kpi-ticket">0,00 €</div>
+        <div class="sub">par commande</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Modes de service</div>
+        <div class="value" id="kpi-modes" style="font-size:14px;line-height:1.6;font-weight:600;">—</div>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <h3>📈 Commandes par heure <span class="sub">CA en €</span></h3>
+        <canvas id="hourChart" style="max-height:260px;"></canvas>
+      </div>
+      <div class="panel">
+        <h3>🏆 Top des produits <span class="sub">aujourd'hui</span></h3>
+        <ul class="top-list" id="topList">
+          <li style="color:var(--text-dim);font-style:italic;justify-content:center;">Pas encore de commandes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel panel-full">
+      <h3>🧾 Dernières commandes <span class="sub" id="ordersCount">0 affichée(s)</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Heure</th>
+              <th>Client</th>
+              <th>Téléphone</th>
+              <th>Items</th>
+              <th>Mode</th>
+              <th style="text-align:right;">Total</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            <tr><td colspan="6" class="empty-row">Aucune commande pour le moment</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-bar">
+    <div class="settings-bar-inner">
+      <label><input type="checkbox" id="soundEnabled" checked /> 🔔 Son à chaque commande</label>
+      <label><input type="checkbox" id="notifEnabled" checked /> 💬 Notifications navigateur</label>
+      <label><input type="checkbox" id="flashEnabled" checked /> ⚡ Flash visuel</label>
+      <button class="btn-test" onclick="testNotif()">Tester</button>
+      <span class="status-info"><span class="dot"></span>Connecté en temps réel</span>
+    </div>
+  </div>
+
+  <script>
+    function renderClock() {
+      const d = new Date();
+      document.getElementById('clock').textContent = d.toLocaleTimeString('fr-FR');
+      document.getElementById('dateLabel').textContent = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    }
+    setInterval(renderClock, 1000); renderClock();
+
+    const prefs = JSON.parse(localStorage.getItem('dc_notif_prefs') || '{"sound":true,"notif":true,"flash":true}');
+    document.getElementById('soundEnabled').checked = prefs.sound;
+    document.getElementById('notifEnabled').checked = prefs.notif;
+    document.getElementById('flashEnabled').checked = prefs.flash;
+    document.querySelectorAll('.settings-bar input[type="checkbox"]').forEach(el => {
+      el.addEventListener('change', () => {
+        prefs.sound = document.getElementById('soundEnabled').checked;
+        prefs.notif = document.getElementById('notifEnabled').checked;
+        prefs.flash = document.getElementById('flashEnabled').checked;
+        localStorage.setItem('dc_notif_prefs', JSON.stringify(prefs));
+        if (prefs.notif && Notification.permission === 'default') Notification.requestPermission();
+      });
+    });
+    if (prefs.notif && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+
+    function playDing() {
+      if (!prefs.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [880, 1320].forEach((freq, i) => {
+          const osc = ctx.createOscillator(); const gain = ctx.createGain();
+          osc.frequency.value = freq; osc.type = 'sine';
+          osc.connect(gain); gain.connect(ctx.destination);
+          gain.gain.setValueAtTime(0, ctx.currentTime + i*0.15);
+          gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + i*0.15 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.15 + 0.4);
+          osc.start(ctx.currentTime + i*0.15); osc.stop(ctx.currentTime + i*0.15 + 0.4);
+        });
+      } catch (e) {}
+    }
+    function showBrowserNotif(title, body) {
+      if (!prefs.notif || Notification.permission !== 'granted') return;
+      new Notification(title, { body, tag: 'new-order' });
+    }
+    function testNotif() {
+      handleNewOrder({
+        client_nom: 'Test', from: '+33600000000',
+        items: [{quantite:1, nom:'Kebab Classique'}, {quantite:1, nom:'Coca 33cl'}],
+        total: 9.50, mode_service: 'emporter', heure_retrait: '20h30',
+      });
+    }
+    function handleNewOrder(order) {
+      playDing();
+      showBrowserNotif('Décroche Chef — Nouvelle commande', `${order.client_nom || 'Client'} — ${(order.total||0).toFixed(2)} €`);
+      if (prefs.flash) {
+        document.body.style.transition = 'background 0.2s';
+        document.body.style.background = 'rgba(96, 80, 220, 0.15)';
+        setTimeout(() => { document.body.style.background = ''; }, 400);
+      }
+      loadStats(); loadOrders();
+    }
+
+    let hourChart;
+    async function loadStats() {
+      const r = await fetch('/api/stats');
+      const s = await r.json();
+      document.getElementById('kpi-ca').textContent = (s.ca||0).toFixed(2).replace('.', ',') + ' €';
+      document.getElementById('kpi-nb').textContent = s.nb || 0;
+      document.getElementById('kpi-ticket').textContent = (s.ticket_moyen||0).toFixed(2).replace('.', ',') + ' €';
+      const modes = s.par_mode || {};
+      document.getElementById('kpi-modes').innerHTML = Object.keys(modes).length === 0 ? '<span style="font-size:14px;color:var(--text-dim);">—</span>' :
+        Object.entries(modes).map(([m,n]) => `<div style="font-size:13px;display:flex;justify-content:space-between;align-items:center;margin:3px 0;"><span class="mode-chip mode-${m}">${m.replace('_',' ')}</span><strong style="color:var(--text);">${n}</strong></div>`).join('');
+
+      const top = s.top_items || [];
+      document.getElementById('topList').innerHTML = top.length === 0
+        ? '<li style="color:var(--text-dim);font-style:italic;justify-content:center;">Pas encore de commandes</li>'
+        : top.map((it, i) => `
+            <li>
+              <div><span class="rank ${['gold','silver','bronze'][i]||''}">${i+1}</span>${escapeHtml(it.nom)}</div>
+              <span class="qty-badge">${it.quantite}</span>
+            </li>`).join('');
+
+      const parHeure = s.par_heure || [];
+      const labels = Array.from({length: 24}, (_,h) => String(h).padStart(2,'0')+'h');
+      const dataCA = Array(24).fill(0);
+      parHeure.forEach(p => { dataCA[parseInt(p.h, 10)] = p.ca; });
+      const ctx = document.getElementById('hourChart').getContext('2d');
+      if (hourChart) hourChart.destroy();
+      hourChart = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'CA (€)', data: dataCA, backgroundColor: 'rgba(96, 80, 220, 0.75)', hoverBackgroundColor: '#8B7FE8', borderRadius: 6 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: '#151A2E', borderColor: '#2A3050', borderWidth: 1 } },
+          scales: {
+            x: { ticks: { color: '#6B7290', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#6B7290' }, grid: { color: '#2A3050' } }
+          }
+        }
+      });
+    }
+
+    function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    async function loadOrders() {
+      const r = await fetch('/api/orders/recent?limit=20');
+      const orders = await r.json();
+      document.getElementById('ordersCount').textContent = orders.length + ' affichée(s)';
+      if (orders.length === 0) {
+        document.getElementById('ordersBody').innerHTML = '<tr><td colspan="6" class="empty-row">Aucune commande pour le moment</td></tr>';
+        return;
+      }
+      document.getElementById('ordersBody').innerHTML = orders.map(o => {
+        const t = new Date(o.created_at + 'Z');
+        const heure = t.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+        const itemsTxt = (o.items || []).map(i => `${i.quantite||1}× ${i.nom}`).join(', ');
+        const mode = o.mode_service || 'emporter';
+        return `
+          <tr>
+            <td class="time-cell">${heure}</td>
+            <td>${escapeHtml(o.nom || '—')}${(o.nb_commandes||0)>1 ? ' ⭐' : ''}</td>
+            <td>${escapeHtml(o.telephone || '—')}</td>
+            <td class="items-cell">${escapeHtml(itemsTxt) || '—'}</td>
+            <td><span class="mode-chip mode-${mode}">${mode.replace('_',' ')}</span></td>
+            <td class="total-cell">${(o.total||0).toFixed(2)} €</td>
+          </tr>`;
+      }).join('');
+    }
+
+    const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === 'new_order') handleNewOrder(msg);
+    };
+
+    loadStats(); loadOrders();
+    setInterval(() => { loadStats(); loadOrders(); }, 30000);
+  </script>
+</body>
+</html>

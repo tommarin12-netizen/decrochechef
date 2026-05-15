@@ -1,0 +1,403 @@
+/* Décroche Chef — Thème "papier / encre / rouge"
+ * Surcharge complète : transforme le dashboard sombre en interface BD cartoon
+ * qui colle au logo (fond crème, encre noire, accents rouges, ombres décalées).
+ */
+
+/* ============ VARIABLES ============ */
+:root {
+  --paper:        #FFF8EC !important;
+  --paper-2:      #FFF3DF !important;
+  --paper-3:      #F5E8CC !important;
+  --ink:          #1A1A1A !important;
+  --ink-2:        #4A4A4A !important;
+  --ink-3:        #6B6B6B !important;
+  --red:          #E63946 !important;
+  --red-soft:     #FFE5E7 !important;
+  --yellow:       #FFD166 !important;
+  --green:        #06A77D !important;
+  --blue:         #1D70B8 !important;
+
+  /* Variables techniques utilisées par les templates existants */
+  --bg:           #FFF8EC !important;
+  --surface:      #FFFFFF !important;
+  --surface-2:    #FFF3DF !important;
+  --surface-3:    #F5E8CC !important;
+  --border:       #1A1A1A !important;
+  --text:         #1A1A1A !important;
+  --text-muted:   #4A4A4A !important;
+  --text-dim:     #6B6B6B !important;
+  --success:      #06A77D !important;
+  --warning:      #E63946 !important;
+  --danger:       #C1121F !important;
+  --info:         #1D70B8 !important;
+  --majorelle:        #1A1A1A !important;
+  --majorelle-dark:   #000000 !important;
+  --majorelle-light:  #4A4A4A !important;
+  --majorelle-glow:   rgba(230, 57, 70, 0.15) !important;
+}
+
+/* ============ BODY ============ */
+body {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  position: relative;
+}
+/* Texture "papier kraft" en fond */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(0,0,0,0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+.app, .demo-bar, .settings-bar, .save-bar {
+  position: relative;
+  z-index: 1;
+}
+
+/* ============ TOPBAR ============ */
+.brand-text h1 {
+  color: var(--ink) !important;
+  text-transform: uppercase;
+  letter-spacing: -0.5px;
+}
+.brand-text h1 .accent { color: var(--red) !important; }
+.brand-text .tagline { color: var(--ink-3) !important; }
+.clock .time { color: var(--ink) !important; }
+.clock .date { color: var(--ink-3) !important; }
+
+.status-badge {
+  background: #fff !important;
+  border: 2px solid var(--ink) !important;
+  color: var(--ink) !important;
+  font-weight: 600 !important;
+  box-shadow: 2px 2px 0 var(--ink) !important;
+}
+
+/* ============ NAVIGATION ============ */
+.nav, .nav-tabs {
+  background: var(--paper-2) !important;
+  border: 3px solid var(--ink) !important;
+  box-shadow: 4px 4px 0 var(--ink) !important;
+  border-radius: 14px !important;
+  padding: 8px !important;
+}
+.nav a, .nav-tabs a {
+  color: var(--ink) !important;
+  font-weight: 600 !important;
+}
+.nav a:hover, .nav-tabs a:hover {
+  background: rgba(0,0,0,0.06) !important;
+  color: var(--ink) !important;
+}
+.nav a.active, .nav-tabs a.active {
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+  box-shadow: none !important;
+}
+
+/* ============ TITRES DE PAGE ============ */
+.page-title h2 {
+  color: var(--ink) !important;
+  text-transform: uppercase;
+}
+.page-title h2::before,
+.page-title h2::after {
+  color: var(--red) !important;
+}
+.page-title .subtitle { color: var(--ink-3) !important; }
+
+/* ============ CARDS / PANELS — Style sticker BD ============ */
+.card, .panel, .kpi, .stat-pill, .info-banner,
+.search-bar, .options-section, .category,
+.empty-state {
+  background: #fff !important;
+  border: 3px solid var(--ink) !important;
+  box-shadow: 5px 5px 0 var(--ink) !important;
+  border-radius: 14px !important;
+  color: var(--ink) !important;
+}
+.info-banner {
+  background: var(--yellow) !important;
+  color: var(--ink) !important;
+}
+
+/* Bordure colorée pour les statuts de commande */
+.card.active {
+  border-color: var(--red) !important;
+  box-shadow: 5px 5px 0 var(--red) !important;
+}
+.card.done {
+  border-color: var(--green) !important;
+  box-shadow: 5px 5px 0 var(--green) !important;
+}
+.card.preparee {
+  border-color: var(--blue) !important;
+  box-shadow: 5px 5px 0 var(--blue) !important;
+  opacity: 0.92;
+}
+
+/* En-tête de card */
+.card-header {
+  border-bottom: 2px solid var(--ink) !important;
+}
+.phone {
+  color: var(--red) !important;
+  font-weight: 700 !important;
+}
+
+/* Badges */
+.badge {
+  background: var(--paper-2) !important;
+  color: var(--ink) !important;
+  border: 2px solid var(--ink) !important;
+  text-transform: uppercase !important;
+  font-weight: 700 !important;
+}
+.badge.live { background: var(--red) !important; color: #fff !important; }
+.badge.done { background: var(--green) !important; color: #fff !important; }
+.badge.preparee { background: var(--blue) !important; color: #fff !important; }
+.badge.error { background: var(--red) !important; color: #fff !important; }
+
+/* Bloc client */
+.client-info {
+  background: var(--paper-2) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 10px !important;
+}
+.client-info .label { color: var(--ink-3) !important; font-weight: 700 !important; }
+.client-info .name, .client-info .val { color: var(--ink) !important; font-weight: 700 !important; }
+.client-info .addr { color: var(--ink-2) !important; }
+.client-info .returning { color: var(--red) !important; font-weight: 700 !important; }
+.client-info .new { color: var(--ink-3) !important; }
+
+/* Transcript / agent msg */
+.transcript {
+  background: var(--paper-2) !important;
+  border-left: 4px solid var(--ink) !important;
+  border-radius: 0 8px 8px 0 !important;
+  color: var(--ink-2) !important;
+}
+.transcript .who { color: var(--ink-3) !important; }
+.agent-msg {
+  background: var(--red-soft) !important;
+  border-left: 4px solid var(--red) !important;
+  color: var(--ink) !important;
+}
+.agent-msg .who { color: var(--red) !important; }
+
+/* Section labels */
+.section-label, h3.section, .panel h3, .panel h2 {
+  color: var(--ink) !important;
+  text-transform: uppercase;
+  font-weight: 700 !important;
+}
+.panel h3 .sub { color: var(--ink-3) !important; font-weight: 500 !important; }
+
+/* Items list */
+.items li, .top-list li {
+  border-bottom: 1px dashed var(--ink) !important;
+  color: var(--ink) !important;
+}
+.item-qty { color: var(--red) !important; font-weight: 700 !important; }
+.item-opts { color: var(--ink-3) !important; }
+.item-price { color: var(--green) !important; font-weight: 700 !important; }
+
+/* Total */
+.total, .total-row {
+  border-top: 3px solid var(--ink) !important;
+  color: var(--ink) !important;
+}
+.total .amount, .amount, .total-cell, .time-cell {
+  color: var(--green) !important;
+  font-weight: 700 !important;
+}
+.time-cell { color: var(--ink-2) !important; }
+
+/* Chips */
+.chip, .mode-chip, .statut-chip, .qty, .qty-badge {
+  background: var(--paper-2) !important;
+  color: var(--ink) !important;
+  border: 2px solid var(--ink) !important;
+  font-weight: 700 !important;
+  box-shadow: 2px 2px 0 var(--ink) !important;
+}
+.mode-emporter { background: var(--yellow) !important; color: var(--ink) !important; }
+.mode-livraison { background: var(--blue) !important; color: #fff !important; }
+.mode-sur_place { background: var(--red) !important; color: #fff !important; }
+.statut-confirmee { background: var(--green) !important; color: #fff !important; }
+.statut-preparee { background: var(--blue) !important; color: #fff !important; }
+.statut-archivee { background: var(--paper-3) !important; color: var(--ink-3) !important; }
+.statut-annulee { background: var(--red) !important; color: #fff !important; }
+.qty, .qty-badge { background: var(--red) !important; color: #fff !important; }
+
+/* ============ KPI ============ */
+.kpi .label { color: var(--ink-3) !important; }
+.kpi .value { color: var(--ink) !important; font-weight: 700 !important; }
+.kpi .sub { color: var(--ink-3) !important; }
+.kpi.success .value { color: var(--green) !important; }
+.kpi.warning .value, .kpi.accent .value { color: var(--red) !important; }
+.kpi.info .value { color: var(--blue) !important; }
+.kpi.purple .value { color: var(--ink) !important; }
+.kpi:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink) !important; border-color: var(--ink) !important; }
+
+/* Stat pills */
+.stat-pill .lbl { color: var(--ink-3) !important; }
+.stat-pill .val { color: var(--red) !important; }
+
+/* Top list rank */
+.rank { background: var(--paper-3) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; }
+.rank.gold { background: var(--yellow) !important; color: var(--ink) !important; }
+.rank.silver { background: #E2E8F0 !important; color: var(--ink) !important; }
+.rank.bronze { background: #DBA13A !important; color: #fff !important; }
+
+/* ============ BOUTONS ============ */
+.btn, button.btn, .action-buttons button, .btn-add, .btn-save, .btn-secondary, .btn-primary, .btn-test, .demo-bar button {
+  border: 2px solid var(--ink) !important;
+  font-weight: 700 !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+  transition: all 0.15s !important;
+  font-family: 'Fredoka', sans-serif !important;
+}
+.btn:active, button.btn:active, .demo-bar button:active, .btn-primary:active, .btn-save:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 var(--ink) !important;
+}
+.btn-primary, .btn-add, .demo-bar .btn-demo, .demo-bar .btn-send {
+  background: var(--red) !important;
+  color: #fff !important;
+}
+.btn-primary:hover, .btn-add:hover, .demo-bar .btn-demo:hover {
+  background: #C1121F !important;
+}
+.btn-save {
+  background: var(--green) !important;
+  color: #fff !important;
+}
+.btn-save:hover { background: #048a66 !important; }
+.btn-secondary, .demo-bar .btn-secondary {
+  background: #fff !important;
+  color: var(--ink) !important;
+}
+.btn-secondary:hover { background: var(--paper-2) !important; }
+.action-buttons button.primary {
+  background: var(--blue) !important; color: #fff !important;
+}
+.action-buttons button.archive:hover { background: var(--red) !important; color: #fff !important; }
+.cat-actions button, .delete-item, .option-row button, .add-item-row button {
+  border: 2px solid var(--ink) !important;
+  background: #fff !important;
+  color: var(--ink) !important;
+  box-shadow: 2px 2px 0 var(--ink) !important;
+}
+.add-item-row button:hover { color: var(--red) !important; border-color: var(--red) !important; box-shadow: 2px 2px 0 var(--red) !important; }
+.delete-item:hover, .cat-actions .delete:hover { background: var(--red) !important; color: #fff !important; box-shadow: 2px 2px 0 var(--ink) !important; }
+
+/* ============ INPUTS ============ */
+input, textarea, select {
+  background: #fff !important;
+  border: 2px solid var(--ink) !important;
+  color: var(--ink) !important;
+  border-radius: 8px !important;
+  font-family: inherit !important;
+}
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid var(--red) !important;
+  outline-offset: 1px;
+  border-color: var(--ink) !important;
+}
+input::placeholder { color: var(--ink-3) !important; }
+
+/* ============ TABLES ============ */
+table { background: transparent !important; }
+th {
+  background: var(--paper-2) !important;
+  color: var(--ink) !important;
+  border-bottom: 3px solid var(--ink) !important;
+  font-weight: 700 !important;
+}
+td {
+  color: var(--ink) !important;
+  border-bottom: 1px solid var(--ink) !important;
+  border-color: rgba(0,0,0,0.1) !important;
+}
+tr:hover td { background: var(--paper-2) !important; }
+.items-cell { color: var(--ink) !important; }
+
+/* ============ EMPTY STATE ============ */
+.empty-state h3 { color: var(--ink) !important; }
+.empty-state p, .empty-state, .empty-row { color: var(--ink-3) !important; }
+
+/* ============ TOAST / NOTIFICATIONS ============ */
+.toast {
+  background: var(--green) !important;
+  color: #fff !important;
+  border: 3px solid var(--ink) !important;
+  box-shadow: 5px 5px 0 var(--ink) !important;
+}
+
+/* ============ DEMO BAR / SETTINGS BAR / SAVE BAR ============ */
+.demo-bar, .settings-bar, .save-bar {
+  background: var(--paper-2) !important;
+  border-top: 3px solid var(--ink) !important;
+  backdrop-filter: none !important;
+}
+.demo-bar input {
+  background: #fff !important;
+  border: 2px solid var(--ink) !important;
+  color: var(--ink) !important;
+}
+.settings-bar label, .settings-bar .status-info { color: var(--ink) !important; }
+.save-bar .summary { color: var(--ink-3) !important; }
+.save-bar .dirty { color: var(--red) !important; }
+.status-msg.success { color: var(--green) !important; }
+.status-msg.error { color: var(--red) !important; }
+
+/* ============ MENU ADMIN spécifique ============ */
+.cat-header {
+  background: var(--paper-2) !important;
+  border-bottom: 3px solid var(--ink) !important;
+}
+.cat-name { color: var(--ink) !important; }
+.cat-name:focus { background: var(--paper) !important; }
+.item-count {
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+  border: 2px solid var(--ink) !important;
+}
+.item-list-header {
+  background: var(--paper-2) !important;
+  border-top: 2px solid var(--ink) !important;
+}
+.item-row {
+  border-top: 1px solid var(--ink) !important;
+  border-color: rgba(0,0,0,0.1) !important;
+}
+.item-row:hover { background: var(--paper-2) !important; }
+.option-row .key { color: var(--red) !important; font-weight: 700 !important; }
+.add-item-row { border-top: 2px dashed var(--ink) !important; }
+
+/* ============ HEADER bandeaux colorés (suppression) ============ */
+.topbar > *:first-child {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+header { box-shadow: none !important; }
+
+/* ============ Police pour h2/h3 ============ */
+h1, h2, h3 {
+  font-family: 'Fredoka', 'Inter', sans-serif !important;
+}
+
+/* ============ PRINT (ticket cuisine) ============ */
+@media print {
+  body::before { display: none; }
+  body { background: #fff !important; }
+  .nav, .nav-tabs, .topbar, .demo-bar, .settings-bar, .save-bar,
+  .action-buttons, .dc-splash { display: none !important; }
+  .card { break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; border: 2px solid #000 !important; }
+  .app { padding: 0 !important; max-width: 100% !important; }
+}

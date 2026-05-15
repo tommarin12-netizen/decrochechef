@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Décroche Chef — Paramètres</title>
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/theme.css">
+  <script src="/static/splash.js" defer></script>
+  <style>
+    :root {
+      --majorelle: #6050DC; --majorelle-dark: #4A3DB8; --majorelle-light: #8B7FE8;
+      --majorelle-glow: rgba(96,80,220,0.4); --bg: #0A0E1A; --surface: #151A2E;
+      --surface-2: #1E2440; --surface-3: #262D4D; --border: #2A3050;
+      --text: #FFFFFF; --text-muted: #A0A8C0; --text-dim: #6B7290;
+      --success: #10B981; --warning: #F59E0B; --danger: #EF4444; --info: #3B82F6;
+      --red: #E63946;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app { max-width: 1100px; margin: 0 auto; padding: 24px 24px 100px 24px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo { width: 68px; height: 68px; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 8px 24px var(--majorelle-glow); }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-text h1 { font-family: 'Fredoka', sans-serif; font-size: 30px; font-weight: 700; line-height: 1; }
+    .brand-text h1 .accent { color: var(--red); }
+    .brand-text .tagline { font-family: 'Caveat', cursive; font-size: 17px; color: var(--text-muted); margin-top: 2px; }
+    .clock { text-align: right; }
+    .clock .time { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .clock .date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .nav { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--border); padding: 6px; border-radius: 14px; margin-bottom: 24px; overflow-x: auto; }
+    .nav a { padding: 10px 18px; color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 9px; white-space: nowrap; }
+    .nav a:hover { color: var(--text); background: var(--surface-2); }
+    .nav a.active { background: var(--majorelle); color: #fff; font-weight: 600; }
+
+    .page-title { margin-bottom: 20px; }
+    .page-title h2 { font-family: 'Fredoka', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.6px; }
+    .page-title h2::before, .page-title h2::after { content: '='; color: var(--red); margin: 0 10px; font-weight: 700; }
+    .page-title .subtitle { font-family: 'Caveat', cursive; font-size: 18px; color: var(--text-muted); margin-top: 4px; }
+
+    .status-banner {
+      background: var(--success); color: #fff; border: 3px solid var(--text);
+      box-shadow: 5px 5px 0 var(--text); padding: 16px 22px; border-radius: 14px;
+      margin-bottom: 20px; font-size: 16px; font-weight: 700; display: flex;
+      align-items: center; gap: 12px;
+    }
+    .status-banner.closed { background: var(--red); }
+    .status-banner .dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.6); }
+
+    .panel { background: #fff; border: 3px solid var(--text); box-shadow: 5px 5px 0 var(--text); border-radius: 14px; padding: 24px; margin-bottom: 18px; }
+    .panel h3 { font-family: 'Fredoka', sans-serif; font-size: 18px; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; margin-bottom: 6px; }
+    .field input, .field select { width: 100%; padding: 10px 12px; background: #fff; border: 2px solid var(--text); color: var(--text); border-radius: 8px; font-size: 14px; font-family: inherit; }
+    .field input:focus, .field select:focus { outline: 2px solid var(--red); }
+
+    .day-row { display: grid; grid-template-columns: 100px 90px 1fr 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(0,0,0,0.12); align-items: center; }
+    .day-row:last-child { border-bottom: none; }
+    .day-name { font-weight: 700; text-transform: capitalize; }
+    .day-row input[type="text"] { padding: 8px 10px; font-size: 13px; border: 2px solid var(--text); border-radius: 6px; font-family: monospace; }
+    .day-row label.switch { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .day-row label.switch input { accent-color: var(--red); }
+
+    .force-mode { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+    .force-mode label {
+      padding: 10px 16px; background: #fff; border: 2px solid var(--text); border-radius: 9px;
+      font-weight: 700; cursor: pointer; font-size: 13px; box-shadow: 2px 2px 0 var(--text);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .force-mode label:has(input:checked) { background: var(--red); color: #fff; }
+    .force-mode input { display: none; }
+
+    .save-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 14px 24px; z-index: 50; }
+    .save-bar-inner { max-width: 1100px; margin: 0 auto; display: flex; gap: 14px; align-items: center; }
+    .btn { padding: 12px 22px; border-radius: 9px; font-weight: 700; cursor: pointer; border: 2px solid var(--text); font-size: 15px; box-shadow: 3px 3px 0 var(--text); font-family: 'Fredoka', sans-serif; }
+    .btn-save { background: var(--success); color: #fff; }
+    .btn-save:hover { background: #048a66; }
+    .summary { color: var(--text-muted); font-size: 13px; }
+    .summary.dirty { color: var(--red); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo"><img src="/static/logo.png" alt="Décroche Chef" /></div>
+        <div class="brand-text">
+          <h1>Décroche <span class="accent">Chef</span></h1>
+          <div class="tagline">Paramètres du restaurant</div>
+        </div>
+      </div>
+      <div class="clock">
+        <div class="time" id="clock"></div>
+        <div class="date">Configuration</div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <a href="/">📞 Appels en direct</a>
+      <a href="/recap">📊 Récap du jour</a>
+      <a href="/archives">🗂️ Archives</a>
+      <a href="/menu-admin">🍴 Gestion menu</a>
+      <a href="/settings" class="active">⚙️ Paramètres</a>
+    </nav>
+
+    <div class="page-title">
+      <h2>Paramètres</h2>
+      <div class="subtitle">Réglez votre restaurant — l'IA s'adapte automatiquement</div>
+    </div>
+
+    <div id="statusBanner" class="status-banner"><span class="dot"></span><span id="statusText">Chargement...</span></div>
+
+    <div class="panel">
+      <h3>🏪 Informations du restaurant</h3>
+      <div class="form-grid">
+        <div class="field"><label>Nom du restaurant</label><input id="r-nom" type="text" placeholder="Kebab du Coin" /></div>
+        <div class="field"><label>Téléphone</label><input id="r-tel" type="text" placeholder="+33 1 23 45 67 89" /></div>
+        <div class="field" style="grid-column:1/-1;"><label>Adresse</label><input id="r-addr" type="text" placeholder="12 rue de la République, 75001 Paris" /></div>
+        <div class="field"><label>Email (facultatif)</label><input id="r-email" type="email" placeholder="contact@kebab.fr" /></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>🕒 Statut & disponibilité</h3>
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+        L'IA refuse poliment les commandes quand le restaurant est fermé (et propose de rappeler à l'ouverture).
+      </div>
+      <div class="force-mode">
+        <label><input type="radio" name="mode" value="auto" /> 🤖 Auto (selon horaires)</label>
+        <label><input type="radio" name="mode" value="force_ouvert" /> ✅ Forcer ouvert</label>
+        <label><input type="radio" name="mode" value="force_ferme" /> 🛑 Forcer fermé (jour off / vacances)</label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>📅 Horaires d'ouverture</h3>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">
+        Format : <code>HH:MM-HH:MM</code> (ex: <code>11:30-14:30</code>). Laissez vide pour ne pas ouvrir ce service.
+      </div>
+      <div id="horaires"></div>
+    </div>
+
+    <div class="panel">
+      <h3>🛵 Service</h3>
+      <div class="form-grid">
+        <div class="field"><label>Durée préparation moyenne (min)</label><input id="s-prep" type="number" min="0" /></div>
+        <div class="field"><label>Délai livraison moyen (min)</label><input id="s-livr" type="number" min="0" /></div>
+        <div class="field"><label>Rayon livraison (km)</label><input id="s-rayon" type="number" min="0" step="0.5" /></div>
+        <div class="field"><label>Minimum livraison (€)</label><input id="s-min" type="number" min="0" step="0.5" /></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>🤖 Voix de l'agent IA</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label>Voix Twilio (text-to-speech)</label>
+          <select id="ia-voix">
+            <option value="Polly.Lea">Polly.Lea (femme, FR moderne) — par défaut</option>
+            <option value="Polly.Celine">Polly.Celine (femme, FR classique)</option>
+            <option value="Polly.Mathieu">Polly.Mathieu (homme, FR)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ton de l'agent</label>
+          <select id="ia-ton">
+            <option value="chaleureux">Chaleureux et amical</option>
+            <option value="efficace">Efficace et direct</option>
+            <option value="convivial">Convivial et bavard</option>
+            <option value="professionnel">Professionnel et formel</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="save-bar">
+    <div class="save-bar-inner">
+      <button class="btn btn-save" onclick="save()">💾 Enregistrer les paramètres</button>
+      <span class="summary" id="summary">Chargement...</span>
+    </div>
+  </div>
+
+  <script>
+    let settings = {};
+    const jours = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+    let isDirty = false;
+
+    function renderClock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('fr-FR'); }
+    setInterval(renderClock, 1000); renderClock();
+
+    function setDirty(v) {
+      isDirty = v;
+      document.getElementById('summary').textContent = v ? '● Modifications non enregistrées' : 'Tous les changements sont sauvegardés';
+      document.getElementById('summary').className = 'summary' + (v ? ' dirty' : '');
+    }
+
+    async function load() {
+      const r = await fetch('/api/settings');
+      const data = await r.json();
+      settings = data.settings || {};
+      // Bannière statut
+      const ouvert = data.ouvert;
+      const banner = document.getElementById('statusBanner');
+      banner.className = 'status-banner' + (ouvert ? '' : ' closed');
+      document.getElementById('statusText').textContent = (ouvert ? '✓ Restaurant OUVERT — ' : '🛑 Restaurant FERMÉ — ') + (data.info || '');
+
+      const rest = settings.restaurant || {};
+      document.getElementById('r-nom').value = rest.nom || '';
+      document.getElementById('r-tel').value = rest.telephone || '';
+      document.getElementById('r-addr').value = rest.adresse || '';
+      document.getElementById('r-email').value = rest.email || '';
+
+      const serv = settings.service || {};
+      document.getElementById('s-prep').value = serv.duree_preparation_min || 15;
+      document.getElementById('s-livr').value = serv.delai_livraison_min || 30;
+      document.getElementById('s-rayon').value = serv.rayon_livraison_km || 5;
+      document.getElementById('s-min').value = serv.minimum_livraison_euros || 15;
+
+      const mode = serv.mode_force || 'auto';
+      document.querySelectorAll('.force-mode input').forEach(el => {
+        el.checked = el.value === mode;
+        el.addEventListener('change', () => setDirty(true));
+      });
+
+      const ia = settings.ia || {};
+      document.getElementById('ia-voix').value = ia.voix || 'Polly.Lea';
+      document.getElementById('ia-ton').value = ia.ton || 'chaleureux';
+
+      const horaires = settings.horaires || {};
+      document.getElementById('horaires').innerHTML = jours.map(j => {
+        const h = horaires[j] || { ouvert: true, midi: '', soir: '' };
+        return `
+          <div class="day-row">
+            <div class="day-name">${j}</div>
+            <label class="switch"><input type="checkbox" data-jour="${j}" data-field="ouvert" ${h.ouvert ? 'checked' : ''} /> ouvert</label>
+            <input type="text" data-jour="${j}" data-field="midi" value="${h.midi || ''}" placeholder="midi — ex: 11:30-14:30" />
+            <input type="text" data-jour="${j}" data-field="soir" value="${h.soir || ''}" placeholder="soir — ex: 18:00-23:00" />
+          </div>`;
+      }).join('');
+
+      document.querySelectorAll('#horaires input, .panel input, .panel select').forEach(el => {
+        el.addEventListener('input', () => setDirty(true));
+        el.addEventListener('change', () => setDirty(true));
+      });
+      setDirty(false);
+    }
+
+    async function save() {
+      // Restaurant
+      settings.restaurant = {
+        nom: document.getElementById('r-nom').value,
+        telephone: document.getElementById('r-tel').value,
+        adresse: document.getElementById('r-addr').value,
+        email: document.getElementById('r-email').value,
+      };
+      // Service
+      const mode = document.querySelector('.force-mode input:checked')?.value || 'auto';
+      settings.service = {
+        mode_force: mode,
+        duree_preparation_min: parseInt(document.getElementById('s-prep').value) || 15,
+        delai_livraison_min: parseInt(document.getElementById('s-livr').value) || 30,
+        rayon_livraison_km: parseFloat(document.getElementById('s-rayon').value) || 5,
+        minimum_livraison_euros: parseFloat(document.getElementById('s-min').value) || 15,
+      };
+      // IA
+      settings.ia = {
+        voix: document.getElementById('ia-voix').value,
+        ton: document.getElementById('ia-ton').value,
+      };
+      // Horaires
+      settings.horaires = {};
+      jours.forEach(j => {
+        const ouvert = document.querySelector(`[data-jour="${j}"][data-field="ouvert"]`).checked;
+        const midi = document.querySelector(`[data-jour="${j}"][data-field="midi"]`).value;
+        const soir = document.querySelector(`[data-jour="${j}"][data-field="soir"]`).value;
+        settings.horaires[j] = { ouvert, midi, soir };
+      });
+
+      const r = await fetch('/api/settings', {
+        method: 'PUT', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(settings)
+      });
+      const data = await r.json();
+      if (data.ok) {
+        setDirty(false);
+        document.getElementById('summary').textContent = '✓ Paramètres enregistrés';
+        setTimeout(() => load(), 600);
+      } else {
+        alert('Erreur : ' + (data.error || 'inconnue'));
+      }
+    }
+
+    window.addEventListener('beforeunload', e => { if (isDirty) { e.preventDefault(); e.returnValue = ''; } });
+    load();
+  </script>
+</body>
+</html>

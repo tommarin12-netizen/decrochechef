@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Décroche Chef — Gestion du menu</title>
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/theme.css">
+  <script src="/static/splash.js" defer></script>
+  <style>
+    :root {
+      --majorelle: #6050DC;
+      --majorelle-dark: #4A3DB8;
+      --majorelle-light: #8B7FE8;
+      --majorelle-glow: rgba(96, 80, 220, 0.4);
+      --red: #E63946;
+      --red-soft: #FF6B6B;
+      --bg: #0A0E1A;
+      --surface: #151A2E;
+      --surface-2: #1E2440;
+      --surface-3: #262D4D;
+      --border: #2A3050;
+      --text: #FFFFFF;
+      --text-muted: #A0A8C0;
+      --text-dim: #6B7290;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app { max-width: 1400px; margin: 0 auto; padding: 24px 24px 110px 24px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 68px; height: 68px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      background: #fff;
+      box-shadow: 0 8px 24px var(--majorelle-glow), 0 0 0 3px rgba(255,255,255,0.06);
+      transition: transform 0.3s;
+    }
+    .brand-logo:hover { transform: rotate(-5deg) scale(1.05); }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-text h1 {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-size: 30px; font-weight: 700; letter-spacing: -0.5px; line-height: 1;
+    }
+    .brand-text h1 .accent { color: var(--red); }
+    .brand-text .tagline {
+      font-family: 'Caveat', cursive;
+      font-size: 17px; color: var(--text-muted); margin-top: 2px; font-weight: 600;
+    }
+    .clock { text-align: right; line-height: 1.1; }
+    .clock .time { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .clock .date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .nav {
+      display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--border);
+      padding: 6px; border-radius: 14px; margin-bottom: 24px; overflow-x: auto;
+    }
+    .nav a {
+      padding: 10px 18px; color: var(--text-muted); text-decoration: none;
+      font-size: 14px; font-weight: 500; border-radius: 9px; transition: all 0.2s; white-space: nowrap;
+    }
+    .nav a:hover { color: var(--text); background: var(--surface-2); }
+    .nav a.active { background: var(--majorelle); color: #fff; font-weight: 600; box-shadow: 0 4px 14px var(--majorelle-glow); }
+
+    .page-title { margin-bottom: 18px; }
+    .page-title h2 {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-size: 28px; font-weight: 600; letter-spacing: -0.6px;
+    }
+    .page-title h2::before { content: '='; color: var(--red); margin-right: 10px; font-weight: 700; }
+    .page-title h2::after  { content: '='; color: var(--red); margin-left: 10px; font-weight: 700; }
+    .page-title .subtitle {
+      font-family: 'Caveat', cursive;
+      font-size: 18px; color: var(--text-muted); margin-top: 4px; font-weight: 500;
+    }
+
+    .info-banner {
+      background: rgba(96, 80, 220, 0.1);
+      border: 1px solid var(--majorelle);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      color: var(--majorelle-light);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .toolbar {
+      display: flex; gap: 12px; margin-bottom: 20px;
+      align-items: center; flex-wrap: wrap;
+    }
+    .btn {
+      padding: 10px 18px; border-radius: 9px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border);
+      font-size: 14px; font-family: inherit; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--majorelle); color: #fff; border-color: var(--majorelle); box-shadow: 0 4px 14px var(--majorelle-glow); }
+    .btn-primary:hover { background: var(--majorelle-dark); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); }
+    .btn-secondary:hover { background: var(--surface-3); }
+    .btn-save {
+      background: var(--success); color: #fff; border: none;
+      padding: 12px 22px; font-size: 15px; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(16,185,129,0.3);
+    }
+    .btn-save:hover { background: #059669; }
+    .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .status-msg { margin-left: auto; font-size: 13px; font-weight: 500; }
+    .status-msg.success { color: var(--success); }
+    .status-msg.error { color: var(--danger); }
+
+    .category {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 16px; overflow: hidden;
+    }
+    .cat-header {
+      display: flex; gap: 12px; padding: 16px 20px;
+      background: var(--surface-2); align-items: center;
+    }
+    .cat-name {
+      flex: 1; background: transparent; border: none; color: var(--text);
+      font-size: 17px; font-weight: 700; outline: none; padding: 6px 10px;
+      border-radius: 8px; font-family: inherit;
+    }
+    .cat-name:focus { background: var(--bg); }
+    .cat-name::placeholder { color: var(--text-dim); }
+    .item-count {
+      color: var(--text-muted); font-size: 12px; padding: 4px 12px;
+      background: var(--surface-3); border-radius: 999px; font-weight: 600;
+    }
+    .cat-actions { display: flex; gap: 6px; }
+    .cat-actions button {
+      padding: 7px 12px; font-size: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); border-radius: 7px;
+      cursor: pointer; font-family: inherit; transition: all 0.2s;
+    }
+    .cat-actions button:hover { background: var(--surface-3); color: var(--text); }
+    .cat-actions .delete:hover { background: rgba(239,68,68,0.15); color: var(--danger); border-color: var(--danger); }
+
+    .item-list-header {
+      display: grid;
+      grid-template-columns: 1.5fr 2fr 110px 1.3fr 90px 40px;
+      gap: 12px; padding: 10px 20px;
+      background: var(--surface-2); border-top: 1px solid var(--border);
+    }
+    .item-list-header span {
+      font-size: 10px; color: var(--text-dim);
+      text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 1.5fr 2fr 110px 1.3fr 90px 40px;
+      gap: 12px; padding: 12px 20px;
+      border-top: 1px solid var(--border); align-items: center;
+    }
+    .item-row.indispo { opacity: 0.55; }
+    .item-row.indispo input { text-decoration: line-through; color: var(--ink-3); }
+    .dispo-toggle {
+      display: flex; align-items: center; justify-content: center;
+      background: var(--green); color: #fff;
+      border: 2px solid var(--ink); border-radius: 8px;
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer; font-size: 11px; font-weight: 700;
+      padding: 8px 4px; text-transform: uppercase;
+      letter-spacing: 0.4px; height: 36px;
+      font-family: 'Fredoka', sans-serif;
+    }
+    .dispo-toggle.off { background: var(--red); }
+    .dispo-toggle:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
+    .item-row:hover { background: var(--surface-2); }
+    .item-row input {
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 9px 11px; border-radius: 7px;
+      font-size: 13px; font-family: inherit; width: 100%;
+    }
+    .item-row input:focus { outline: none; border-color: var(--majorelle); }
+    .price-wrap { display: flex; align-items: center; gap: 6px; }
+    .price-wrap input { text-align: right; padding-right: 4px; }
+    .price-wrap span { color: var(--success); font-weight: 700; font-size: 14px; }
+    .delete-item {
+      background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+      padding: 8px 10px; border-radius: 7px; cursor: pointer; font-size: 14px;
+      font-family: inherit; transition: all 0.2s; height: 36px;
+    }
+    .delete-item:hover { background: rgba(239,68,68,0.15); color: var(--danger); border-color: var(--danger); }
+
+    .add-item-row { padding: 12px 20px; border-top: 1px dashed var(--border); }
+    .add-item-row button {
+      background: transparent; border: 1px dashed var(--border);
+      color: var(--text-dim); padding: 10px 14px; border-radius: 9px;
+      cursor: pointer; width: 100%; font-size: 13px; font-family: inherit; transition: all 0.2s;
+    }
+    .add-item-row button:hover {
+      color: var(--majorelle-light); border-color: var(--majorelle);
+      background: rgba(96, 80, 220, 0.06);
+    }
+
+    .options-section {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; margin-top: 24px;
+    }
+    .options-section h3 {
+      font-size: 16px; font-weight: 700; margin-bottom: 6px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .options-section .help { font-size: 12px; color: var(--text-dim); margin-bottom: 16px; }
+    .option-row {
+      display: grid; grid-template-columns: 160px 1fr 40px; gap: 10px;
+      margin-bottom: 10px; align-items: center;
+    }
+    .option-row input {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 11px; border-radius: 7px; font-size: 13px; font-family: inherit;
+    }
+    .option-row input:focus { outline: none; border-color: var(--majorelle); }
+    .option-row .key { font-weight: 600; color: var(--majorelle-light); }
+    .option-row button {
+      background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+      padding: 8px 10px; border-radius: 7px; cursor: pointer; font-family: inherit; height: 36px;
+    }
+    .option-row button:hover { background: rgba(239,68,68,0.15); color: var(--danger); border-color: var(--danger); }
+
+    .save-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 14px 24px; z-index: 100; backdrop-filter: blur(10px);
+    }
+    .save-bar-inner {
+      max-width: 1400px; margin: 0 auto;
+      display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+    }
+    .save-bar .summary { color: var(--text-muted); font-size: 13px; }
+    .save-bar .dirty {
+      color: var(--warning); font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .save-bar .dirty::before {
+      content: ''; width: 8px; height: 8px; background: var(--warning);
+      border-radius: 50%; box-shadow: 0 0 8px var(--warning);
+    }
+
+    @media (max-width: 900px) {
+      .item-list-header, .item-row { grid-template-columns: 1fr; }
+      .item-list-header span:not(:first-child) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo"><img src="/static/logo.png" alt="Décroche Chef" onerror="this.style.display='none';this.parentNode.innerHTML='🍴';" /></div>
+        <div class="brand-text">
+          <h1>Décroche <span class="accent">Chef</span></h1>
+          <div class="tagline">Gestion du menu</div>
+        </div>
+      </div>
+      <div class="clock">
+        <div class="time" id="clock"></div>
+        <div class="date">Modifications en direct</div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <a href="/">📞 Appels en direct</a>
+      <a href="/recap">📊 Récap du jour</a>
+      <a href="/archives">🗂️ Archives</a>
+      <a href="/menu-admin" class="active">🍴 Gestion menu</a>
+      <a href="/settings">⚙️ Paramètres</a>
+    </nav>
+
+    <div class="page-title">
+      <h2>Gestion du menu</h2>
+      <div class="subtitle">Modifiez votre carte — l'agent IA prend en compte les changements immédiatement</div>
+    </div>
+
+    <div class="info-banner">
+      💡 <strong>Comment ça marche :</strong> Créez vos catégories (Kebabs, Boissons, Briques...) et leurs produits. Définissez les options en bas (sauces, viandes...). Cliquez sur <strong>Enregistrer</strong> pour que l'IA prenne en compte les changements instantanément, sans redémarrage.
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="addCategory()">➕ Ajouter une catégorie</button>
+      <button class="btn btn-secondary" onclick="loadMenu()">↻ Recharger</button>
+      <span class="status-msg" id="statusMsg"></span>
+    </div>
+
+    <div id="categories"></div>
+
+    <div class="options-section">
+      <h3>⚙️ Options & variantes</h3>
+      <div class="help">Définissez les valeurs proposées par l'IA. Exemple : <code>sauce</code> → blanche, harissa, samouraï, algérienne…</div>
+      <div id="optionsList"></div>
+      <button class="btn btn-secondary" onclick="addOption()" style="margin-top:10px;">➕ Ajouter une option</button>
+    </div>
+  </div>
+
+  <div class="save-bar">
+    <div class="save-bar-inner">
+      <button class="btn btn-save" id="saveBtn" onclick="saveMenu()">💾 Enregistrer & recharger l'IA</button>
+      <span class="summary" id="summary"></span>
+      <span class="dirty" id="dirtyMsg" style="display:none;">Modifications non enregistrées</span>
+    </div>
+  </div>
+
+  <script>
+    let menu = { categories: [], options_valeurs: {} };
+    let isDirty = false;
+
+    function renderClock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('fr-FR'); }
+    setInterval(renderClock, 1000); renderClock();
+
+    function slugify(s) {
+      return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'') || 'item_' + Math.random().toString(36).slice(2,7);
+    }
+    function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function setDirty(v) {
+      isDirty = v;
+      document.getElementById('dirtyMsg').style.display = v ? 'flex' : 'none';
+    }
+    function setStatus(msg, type) {
+      const el = document.getElementById('statusMsg');
+      el.className = 'status-msg ' + (type || '');
+      el.textContent = msg;
+      if (type === 'success') setTimeout(() => { el.textContent = ''; }, 3000);
+    }
+
+    async function loadMenu() {
+      const r = await fetch('/api/menu');
+      menu = await r.json();
+      if (!menu.options_valeurs) menu.options_valeurs = {};
+      if (!menu.categories) menu.categories = [];
+      render();
+      setDirty(false);
+      setStatus('Menu chargé', 'success');
+    }
+
+    function render() {
+      const cont = document.getElementById('categories');
+      cont.innerHTML = menu.categories.map((cat, ci) => `
+        <div class="category">
+          <div class="cat-header">
+            <input class="cat-name" value="${escapeHtml(cat.nom || '')}" oninput="updateCat(${ci}, 'nom', this.value)" placeholder="Nom de la catégorie (ex: Kebabs)" />
+            <span class="item-count">${(cat.items || []).length} produit(s)</span>
+            <div class="cat-actions">
+              <button onclick="moveCategoryUp(${ci})" title="Monter">↑</button>
+              <button onclick="moveCategoryDown(${ci})" title="Descendre">↓</button>
+              <button class="delete" onclick="deleteCategory(${ci})">🗑️</button>
+            </div>
+          </div>
+          ${(cat.items || []).length > 0 ? `
+            <div class="item-list-header">
+              <span>Nom du produit</span>
+              <span>Description</span>
+              <span>Prix (€)</span>
+              <span>Options</span>
+              <span>Dispo.</span>
+              <span></span>
+            </div>` : ''}
+          <div class="items-list">
+            ${(cat.items || []).map((it, ii) => {
+              const dispo = it.disponible !== false;
+              return `
+              <div class="item-row ${dispo ? '' : 'indispo'}">
+                <input value="${escapeHtml(it.nom || '')}" oninput="updateItem(${ci}, ${ii}, 'nom', this.value)" placeholder="ex: Brique au Kiri" />
+                <input value="${escapeHtml(it.description || '')}" oninput="updateItem(${ci}, ${ii}, 'description', this.value)" placeholder="ex: Brique croustillante au fromage Kiri" />
+                <div class="price-wrap">
+                  <input type="number" step="0.10" min="0" value="${it.prix || 0}" oninput="updateItem(${ci}, ${ii}, 'prix', parseFloat(this.value)||0)" />
+                  <span>€</span>
+                </div>
+                <input value="${(it.options || []).join(', ')}" oninput="updateItemOptions(${ci}, ${ii}, this.value)" placeholder="ex: sauce, supplement" />
+                <button class="dispo-toggle ${dispo ? '' : 'off'}" onclick="toggleDispo(${ci}, ${ii})" title="${dispo ? 'Disponible — cliquer pour marquer rupture' : 'EN RUPTURE — cliquer pour rendre dispo'}">${dispo ? '✓ DISPO' : '✗ RUPTURE'}</button>
+                <button class="delete-item" onclick="deleteItem(${ci}, ${ii})" title="Supprimer">🗑️</button>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="add-item-row">
+            <button onclick="addItem(${ci})">➕ Ajouter un produit dans "${escapeHtml(cat.nom || 'cette catégorie')}"</button>
+          </div>
+        </div>
+      `).join('');
+
+      const optCont = document.getElementById('optionsList');
+      const optKeys = Object.keys(menu.options_valeurs);
+      optCont.innerHTML = optKeys.length === 0
+        ? '<div style="color:var(--text-dim);font-size:13px;font-style:italic;padding:10px 0;">Aucune option définie. Cliquez sur "Ajouter une option".</div>'
+        : optKeys.map(key => `
+            <div class="option-row">
+              <input class="key" value="${escapeHtml(key)}" onchange="renameOption('${escapeHtml(key)}', this.value)" />
+              <input value="${(menu.options_valeurs[key] || []).join(', ')}" oninput="updateOptionValues('${escapeHtml(key)}', this.value)" placeholder="valeur1, valeur2, valeur3" />
+              <button onclick="deleteOption('${escapeHtml(key)}')" title="Supprimer">🗑️</button>
+            </div>`).join('');
+
+      const totalItems = menu.categories.reduce((s,c) => s + (c.items || []).length, 0);
+      document.getElementById('summary').textContent = `${menu.categories.length} catégorie(s) • ${totalItems} produit(s) • ${optKeys.length} type(s) d'options`;
+    }
+
+    function addCategory() {
+      const nom = prompt('Nom de la nouvelle catégorie :');
+      if (!nom) return;
+      menu.categories.push({ id: slugify(nom), nom, items: [] });
+      setDirty(true); render();
+    }
+    function deleteCategory(ci) {
+      if (!confirm(`Supprimer "${menu.categories[ci].nom}" et ses ${(menu.categories[ci].items||[]).length} produit(s) ?`)) return;
+      menu.categories.splice(ci, 1); setDirty(true); render();
+    }
+    function moveCategoryUp(ci) {
+      if (ci === 0) return;
+      [menu.categories[ci-1], menu.categories[ci]] = [menu.categories[ci], menu.categories[ci-1]];
+      setDirty(true); render();
+    }
+    function moveCategoryDown(ci) {
+      if (ci >= menu.categories.length - 1) return;
+      [menu.categories[ci+1], menu.categories[ci]] = [menu.categories[ci], menu.categories[ci+1]];
+      setDirty(true); render();
+    }
+    function updateCat(ci, field, val) {
+      menu.categories[ci][field] = val;
+      if (field === 'nom') menu.categories[ci].id = slugify(val);
+      setDirty(true);
+    }
+    function addItem(ci) {
+      if (!menu.categories[ci].items) menu.categories[ci].items = [];
+      menu.categories[ci].items.push({ id: 'item_' + Date.now(), nom: '', description: '', prix: 0, options: [] });
+      setDirty(true); render();
+    }
+    function deleteItem(ci, ii) { menu.categories[ci].items.splice(ii, 1); setDirty(true); render(); }
+    function updateItem(ci, ii, field, val) {
+      menu.categories[ci].items[ii][field] = val;
+      if (field === 'nom') menu.categories[ci].items[ii].id = slugify(val);
+      setDirty(true);
+    }
+    function updateItemOptions(ci, ii, val) {
+      menu.categories[ci].items[ii].options = val.split(',').map(s => s.trim()).filter(Boolean);
+      setDirty(true);
+    }
+    function toggleDispo(ci, ii) {
+      const item = menu.categories[ci].items[ii];
+      item.disponible = item.disponible === false ? true : false;
+      setDirty(true); render();
+    }
+    function addOption() {
+      const name = prompt('Nom de l\'option (ex: sauce, viande, cuisson) :');
+      if (!name) return;
+      const key = slugify(name);
+      if (menu.options_valeurs[key]) { alert('Cette option existe déjà'); return; }
+      menu.options_valeurs[key] = []; setDirty(true); render();
+    }
+    function renameOption(oldKey, newName) {
+      const newKey = slugify(newName);
+      if (newKey === oldKey) return;
+      if (menu.options_valeurs[newKey]) { alert('Une option avec ce nom existe déjà'); render(); return; }
+      menu.options_valeurs[newKey] = menu.options_valeurs[oldKey];
+      delete menu.options_valeurs[oldKey];
+      setDirty(true); render();
+    }
+    function updateOptionValues(key, val) {
+      menu.options_valeurs[key] = val.split(',').map(s => s.trim()).filter(Boolean);
+      setDirty(true);
+    }
+    function deleteOption(key) {
+      if (!confirm(`Supprimer l'option "${key}" ?`)) return;
+      delete menu.options_valeurs[key]; setDirty(true); render();
+    }
+
+    async function saveMenu() {
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true; btn.textContent = '⏳ Enregistrement...';
+      try {
+        const r = await fetch('/api/menu', {
+          method: 'PUT', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ categories: menu.categories, options_valeurs: menu.options_valeurs })
+        });
+        const data = await r.json();
+        if (data.ok) {
+          setDirty(false);
+          setStatus(`✓ Menu sauvegardé — IA mise à jour (${data.nb_categories} cat., ${data.nb_items} produits)`, 'success');
+        } else {
+          setStatus('❌ Erreur : ' + (data.error || 'inconnue'), 'error');
+        }
+      } catch (e) { setStatus('❌ Erreur réseau : ' + e.message, 'error'); }
+      btn.disabled = false; btn.textContent = '💾 Enregistrer & recharger l\'IA';
+    }
+
+    window.addEventListener('beforeunload', e => { if (isDirty) { e.preventDefault(); e.returnValue = ''; } });
+    window.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveMenu(); }
+    });
+
+    loadMenu();
+  </script>
+</body>
+</html>

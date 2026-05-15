@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Décroche Chef — Archives</title>
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/theme.css">
+  <script src="/static/splash.js" defer></script>
+  <style>
+    :root {
+      --majorelle: #6050DC;
+      --majorelle-dark: #4A3DB8;
+      --majorelle-light: #8B7FE8;
+      --majorelle-glow: rgba(96, 80, 220, 0.4);
+      --red: #E63946;
+      --red-soft: #FF6B6B;
+      --bg: #0A0E1A;
+      --surface: #151A2E;
+      --surface-2: #1E2440;
+      --surface-3: #262D4D;
+      --border: #2A3050;
+      --text: #FFFFFF;
+      --text-muted: #A0A8C0;
+      --text-dim: #6B7290;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app { max-width: 1600px; margin: 0 auto; padding: 24px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 68px; height: 68px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      background: #fff;
+      box-shadow: 0 8px 24px var(--majorelle-glow), 0 0 0 3px rgba(255,255,255,0.06);
+      transition: transform 0.3s;
+    }
+    .brand-logo:hover { transform: rotate(-5deg) scale(1.05); }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-text h1 {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-size: 30px; font-weight: 700; letter-spacing: -0.5px; line-height: 1;
+    }
+    .brand-text h1 .accent { color: var(--red); }
+    .brand-text .tagline {
+      font-family: 'Caveat', cursive;
+      font-size: 17px; color: var(--text-muted); margin-top: 2px; font-weight: 600;
+    }
+    .clock { text-align: right; line-height: 1.1; }
+    .clock .time { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .clock .date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .nav {
+      display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--border);
+      padding: 6px; border-radius: 14px; margin-bottom: 24px; overflow-x: auto;
+    }
+    .nav a {
+      padding: 10px 18px; color: var(--text-muted); text-decoration: none;
+      font-size: 14px; font-weight: 500; border-radius: 9px; transition: all 0.2s; white-space: nowrap;
+    }
+    .nav a:hover { color: var(--text); background: var(--surface-2); }
+    .nav a.active { background: var(--majorelle); color: #fff; font-weight: 600; box-shadow: 0 4px 14px var(--majorelle-glow); }
+
+    .page-title { margin-bottom: 20px; }
+    .page-title h2 {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-size: 28px; font-weight: 600; letter-spacing: -0.6px;
+    }
+    .page-title h2::before { content: '='; color: var(--red); margin-right: 10px; font-weight: 700; }
+    .page-title h2::after  { content: '='; color: var(--red); margin-left: 10px; font-weight: 700; }
+    .page-title .subtitle {
+      font-family: 'Caveat', cursive;
+      font-size: 18px; color: var(--text-muted); margin-top: 4px; font-weight: 500;
+    }
+
+    .info-banner {
+      background: rgba(96, 80, 220, 0.1);
+      border: 1px solid var(--majorelle);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      color: var(--majorelle-light);
+      font-size: 13px;
+    }
+
+    .search-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+    @media (max-width: 900px) { .search-bar { grid-template-columns: 1fr; } }
+    .search-bar label {
+      display: block; font-size: 10px; color: var(--text-dim);
+      text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; font-weight: 600;
+    }
+    .search-bar input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 14px; border-radius: 9px; font-size: 14px; font-family: inherit;
+    }
+    .search-bar input:focus { outline: none; border-color: var(--majorelle); }
+    .search-bar .actions { display: flex; gap: 10px; }
+    .btn {
+      padding: 11px 18px; border-radius: 9px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); font-size: 14px;
+      font-family: inherit; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--majorelle); color: #fff; border-color: var(--majorelle); }
+    .btn-primary:hover { background: var(--majorelle-dark); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); }
+    .btn-secondary:hover { background: var(--surface-3); }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 14px 18px; border-radius: 12px;
+    }
+    .stat-pill .lbl { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; margin-bottom: 4px; }
+    .stat-pill .val { font-size: 22px; font-weight: 700; color: var(--majorelle-light); font-variant-numeric: tabular-nums; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; color: var(--text-dim); font-weight: 600;
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px;
+      background: var(--surface-2);
+    }
+    td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-2); }
+    .time-cell { color: var(--text-muted); font-family: monospace; font-size: 12px; white-space: nowrap; }
+    .total-cell { color: var(--success); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .items-cell { color: var(--text); max-width: 320px; font-size: 13px; }
+    .mode-chip, .statut-chip {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;
+    }
+    .mode-emporter { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .mode-livraison { background: rgba(59,130,246,0.15); color: var(--info); }
+    .mode-sur_place { background: rgba(96, 80, 220, 0.15); color: var(--majorelle-light); }
+    .statut-confirmee { background: rgba(16,185,129,0.15); color: var(--success); }
+    .statut-preparee { background: rgba(59,130,246,0.15); color: var(--info); }
+    .statut-archivee { background: var(--surface-3); color: var(--text-dim); }
+    .statut-annulee { background: rgba(239,68,68,0.15); color: var(--danger); }
+    .statut-en_cours { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+    .empty-row { padding: 60px 20px; text-align: center; color: var(--text-dim); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo"><img src="/static/logo.png" alt="Décroche Chef" onerror="this.style.display='none';this.parentNode.innerHTML='🗂️';" /></div>
+        <div class="brand-text">
+          <h1>Décroche <span class="accent">Chef</span></h1>
+          <div class="tagline">Archives</div>
+        </div>
+      </div>
+      <div class="clock">
+        <div class="time" id="clock"></div>
+        <div class="date">Historique complet</div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <a href="/">📞 Appels en direct</a>
+      <a href="/recap">📊 Récap du jour</a>
+      <a href="/archives" class="active">🗂️ Archives</a>
+      <a href="/menu-admin">🍴 Gestion menu</a>
+      <a href="/settings">⚙️ Paramètres</a>
+    </nav>
+
+    <div class="page-title">
+      <h2>Archives des commandes</h2>
+      <div class="subtitle">Historique complet — les commandes sont automatiquement archivées après 48h mais jamais supprimées</div>
+    </div>
+
+    <div class="search-bar">
+      <div>
+        <label>Téléphone (recherche partielle)</label>
+        <input id="searchTel" placeholder="ex: 0612... ou +336..." />
+      </div>
+      <div>
+        <label>Date début</label>
+        <input id="searchFrom" type="date" />
+      </div>
+      <div>
+        <label>Date fin</label>
+        <input id="searchTo" type="date" />
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="doSearch()">🔍 Rechercher</button>
+        <button class="btn btn-secondary" onclick="exportCSV()">⬇️ Export CSV</button>
+      </div>
+    </div>
+
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date / Heure</th>
+              <th>Client</th>
+              <th>Téléphone</th>
+              <th>Items</th>
+              <th>Mode</th>
+              <th>Statut</th>
+              <th style="text-align:right;">Total</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            <tr><td colspan="7" class="empty-row">Chargement...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentResults = [];
+    function renderClock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('fr-FR'); }
+    setInterval(renderClock, 1000); renderClock();
+    function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function fmtDateTime(s) {
+      const d = new Date(s + 'Z');
+      return d.toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' });
+    }
+
+    async function doSearch() {
+      const params = new URLSearchParams();
+      const tel = document.getElementById('searchTel').value.trim();
+      const df = document.getElementById('searchFrom').value;
+      const dt = document.getElementById('searchTo').value;
+      if (tel) params.set('telephone', tel);
+      if (df) params.set('date_from', df);
+      if (dt) params.set('date_to', dt);
+      params.set('limit', '200');
+      const r = await fetch('/api/orders/search?' + params.toString());
+      const orders = await r.json();
+      currentResults = orders;
+      renderOrders(orders); renderStats(orders);
+    }
+
+    function renderStats(orders) {
+      const nb = orders.length;
+      const ca = orders.reduce((s,o) => s + (o.total || 0), 0);
+      const ticket = nb ? ca / nb : 0;
+      const clients = new Set(orders.map(o => o.telephone)).size;
+      document.getElementById('statsRow').innerHTML = `
+        <div class="stat-pill"><div class="lbl">Résultats</div><div class="val">${nb}</div></div>
+        <div class="stat-pill"><div class="lbl">CA total</div><div class="val">${ca.toFixed(2).replace('.', ',')} €</div></div>
+        <div class="stat-pill"><div class="lbl">Ticket moyen</div><div class="val">${ticket.toFixed(2).replace('.', ',')} €</div></div>
+        <div class="stat-pill"><div class="lbl">Clients uniques</div><div class="val">${clients}</div></div>`;
+    }
+
+    function renderOrders(orders) {
+      if (orders.length === 0) {
+        document.getElementById('ordersBody').innerHTML = '<tr><td colspan="7" class="empty-row">Aucune commande trouvée pour ces critères.</td></tr>';
+        return;
+      }
+      document.getElementById('ordersBody').innerHTML = orders.map(o => {
+        const itemsTxt = (o.items || []).map(i => `${i.quantite||1}× ${i.nom}`).join(', ');
+        const mode = o.mode_service || 'emporter';
+        const statut = o.statut || 'confirmee';
+        return `
+          <tr>
+            <td class="time-cell">${fmtDateTime(o.created_at)}</td>
+            <td>${escapeHtml(o.nom || '—')}${(o.nb_commandes||0)>1 ? ' ⭐' : ''}</td>
+            <td>${escapeHtml(o.telephone || '—')}</td>
+            <td class="items-cell">${escapeHtml(itemsTxt)}</td>
+            <td><span class="mode-chip mode-${mode}">${mode.replace('_',' ')}</span></td>
+            <td><span class="statut-chip statut-${statut}">${statut.replace('_',' ')}</span></td>
+            <td class="total-cell">${(o.total||0).toFixed(2)} €</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function exportCSV() {
+      if (currentResults.length === 0) { alert('Aucune commande à exporter'); return; }
+      const lines = [['Date','Client','Téléphone','Adresse','Items','Mode','Statut','Total']];
+      currentResults.forEach(o => {
+        const itemsTxt = (o.items || []).map(i => `${i.quantite||1}× ${i.nom}`).join(' | ');
+        lines.push([
+          fmtDateTime(o.created_at),
+          (o.nom || '').replace(/[";,]/g,' '),
+          o.telephone || '',
+          (o.adresse || '').replace(/[";,]/g,' '),
+          itemsTxt.replace(/[";]/g,' '),
+          o.mode_service || '',
+          o.statut || '',
+          (o.total || 0).toFixed(2),
+        ]);
+      });
+      const csv = lines.map(r => r.map(c => `"${c}"`).join(';')).join('\n');
+      const blob = new Blob(['﻿' + csv], {type: 'text/csv;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `commandes_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click(); URL.revokeObjectURL(url);
+    }
+
+    doSearch();
+  </script>
+</body>
+</html>

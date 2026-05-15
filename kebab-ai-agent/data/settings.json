@@ -1,0 +1,56 @@
+{
+  "restaurant": {
+    "nom": "break food",
+    "telephone": "+33123456789",
+    "adresse": "12 rue de la République, 75001 Paris",
+    "email": ""
+  },
+  "horaires": {
+    "lundi": {
+      "ouvert": true,
+      "midi": "11:30-02:00",
+      "soir": "11:30-02:00"
+    },
+    "mardi": {
+      "ouvert": true,
+      "midi": "11:30-02:00",
+      "soir": "11:30-02:00"
+    },
+    "mercredi": {
+      "ouvert": true,
+      "midi": "11:30-02:00",
+      "soir": "11:30-02:00"
+    },
+    "jeudi": {
+      "ouvert": true,
+      "midi": "11:30-02:00",
+      "soir": "11:30-02:00"
+    },
+    "vendredi": {
+      "ouvert": true,
+      "midi": "11:30-02:00",
+      "soir": "11:30-02:00"
+    },
+    "samedi": {
+      "ouvert": true,
+      "midi": "11:30-02:00",
+      "soir": "11:30-02:00"
+    },
+    "dimanche": {
+      "ouvert": true,
+      "midi": "11:30-02:00",
+      "soir": "11:30-02:00"
+    }
+  },
+  "service": {
+    "mode_force": "auto",
+    "duree_preparation_min": 10000,
+    "delai_livraison_min": 100000,
+    "rayon_livraison_km": 5,
+    "minimum_livraison_euros": 100000
+  },
+  "ia": {
+    "voix": "Polly.Mathieu",
+    "ton": "chaleureux"
+  }
+}
